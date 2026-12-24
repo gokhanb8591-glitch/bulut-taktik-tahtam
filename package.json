@@ -1,0 +1,21 @@
+{
+  "name": "bulut-taktik-tahtam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bulut Taktik Tahtam: kulüplerden bağımsız Android taktik tahtası",
+  "scripts": {
+    "sync": "cap sync android",
+    "apk": "cap sync android && cd android && ./gradlew assembleRelease",
+    "test": "node tests/core.test.cjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

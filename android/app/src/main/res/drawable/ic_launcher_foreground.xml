@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bulut Taktik Tahtam işareti: bulut çizgisi içinde pas üçgeni. Uyarlanabilir simgenin güvenli alanına sığar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="20.4" android:translateY="23.2" android:scaleX="0.56" android:scaleY="0.56">
+        <path android:pathData="M34,88 C20,88 10,78 10,66 C10,54 19,45 31,44 C35,30 47,22 61,22 C77,22 90,33 93,48 C103,50 110,58 110,68 C110,79 101,88 90,88 Z" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+        <path android:pathData="M42,70 L60,46 L78,70 Z" android:strokeColor="#B6F03C" android:strokeWidth="4" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+        <path android:pathData="M42,70 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M60,46 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0 M78,70 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" android:fillColor="#B6F03C"/>
+    </group>
+</vector>
