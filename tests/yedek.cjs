@@ -41,6 +41,11 @@ async function pair() {
   const b = await phone(u); await b.waitForSelector('.cd'); await b.sync(); await same(a, b); return { u, a, b, uid };
 }
 
+test('maç: bir telefonda başlayan maç öbüründe süresi ve olaylarıyla görünür; açık maç ekranı yeni golü kendiliğinden alır', async () => {
+  const { a, b, uid } = await pair(), m = await a.evaluate(u => { const M = bttCore.MATCH, m = M.norm({ opp: 'Kuzey', board: u, sq: [{ id: 's1', no: 9, name: 'Ali', s: 1 }] }); M.start(m, Date.now() - 600e3); return bttStore.create({ kind: 'match', name: 'Kuzey maçı', data: m }).then(r => r.uid); }, uid); await a.sync(); await b.sync(); await same(a, b);
+  await b.waitForSelector('.lvb'); await b.tap1('.lvb'); await b.waitForSelector('.skr'); assert(/^10:/.test(await b.textContent('.ckt')));
+  await a.evaluate(u => { const r = bttStore.S.items.get(u), d = bttCore.clone(r.data); d.ev.push({ id: 'e1', k: 'goal', t: 'a', h: 0, s: 610, p: 's1' }); return bttStore.put(u, { data: d }).then(() => 0); }, m); await a.sync(); await b.sync(); await b.waitForFunction(() => document.querySelector('.skt b').textContent === '1'); await same(a, b);
+});
 test('onay verilmeden hiçbir kayıt gitmez; "Şimdi değil" denince bir daha sorulmaz, menüden açılır', async () => {
   const u = await user(), p = await phone(u); await p.waitForSelector('.su'); await p.fill('[data-name]', 'Deneme Spor'); await p.tap1('[data-go]'); await p.waitForSelector('.sh [data-ck]'); await p.shot('1-onay'); await p.tap1('.sh [data-ok]'); assert(await p.$('.sh [data-ck]'), 'kutu işaretlenmeden açılmaz'); await p.tap1('.sh footer [data-x]');
   await p.make('Gizli'); await p.waitForTimeout(700); assert.equal(sql(`SELECT COUNT(*) FROM btt_records WHERE user_id = ${u.id}`), '0'); await p.reload(); await p.waitForSelector('.cd'); await p.waitForTimeout(500); assert(!(await p.$('.sh')), 'yeniden sorulmaz');
