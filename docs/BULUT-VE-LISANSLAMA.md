@@ -1,6 +1,7 @@
 # Bulut yedekleme ve lisanslama: öneri
 
-İkisi de **uygulamada yok**. Onay verilmeden eklenmeyecek. Fiyatlar sağlayıcıya göre değişir; karar anında güncel fiyat sayfasına bakılmalı.
+> Güncel durum: üyelik ve lisans 1.1.0 ile, hesaba yedekleme 1.2.0 ile kendi sunucumuzda (Yol 2'nin kişisel hesaplı hâli) eklendi; bkz. README. Aşağıdaki metin o karardan önceki öneridir.
+ Fiyatlar sağlayıcıya göre değişir; karar anında güncel fiyat sayfasına bakılmalı.
 
 ## Bugün ne var
 
