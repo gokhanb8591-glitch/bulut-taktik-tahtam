@@ -21,7 +21,7 @@ Bu bir hukuki görüş değildir; satıştan önce bir hukukçuya göstermek iyi
 `www/js/three.js` elle değiştirilmez; `window.bttThree` verir. Boş bir klasörde `npm i three@0.188.0 esbuild`, aşağıdaki satırları `giris.js` olarak kaydet, sonra komutu çalıştır.
 
 ```js
-export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, LineSegments, Sprite, Fog, Color, Matrix4, Quaternion, Vector3, SRGBColorSpace, BufferGeometry, Float32BufferAttribute, CapsuleGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, IcosahedronGeometry, CircleGeometry, PlaneGeometry, BoxGeometry, DoubleSide, MeshLambertMaterial, MeshBasicMaterial, LineBasicMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, CanvasTexture } from 'three';
+export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, InstancedMesh, LineSegments, Sprite, Fog, Color, Matrix4, Quaternion, Vector3, SRGBColorSpace, BufferGeometry, Float32BufferAttribute, CapsuleGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, IcosahedronGeometry, CircleGeometry, RingGeometry, LatheGeometry, PlaneGeometry, BoxGeometry, Vector2, DoubleSide, RepeatWrapping, PCFShadowMap, MeshLambertMaterial, MeshBasicMaterial, ShadowMaterial, LineBasicMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, CanvasTexture } from 'three';
 export { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 ```
 

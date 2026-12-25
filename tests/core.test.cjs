@@ -75,4 +75,22 @@ test('Numarası olmayan ya da 0 olan oyuncu sıradaki numarayı alır; gerçek n
   const old = T.clone(d); [...old.items, ...old.bench.a].forEach(q => { q.no = 0; delete q.an; }); const fixed = T.normalize(old); assert.deepEqual([...players(fixed, 'a'), ...fixed.bench.a].map(q => q.no), Array.from({ length: 14 }, (_, i) => i + 1));
   const blank = T.normalize({ items: [{ id: 'x', t: 'p', team: 'a', x: 1, y: 1, no: null, name: 'Ali' }] }); assert.equal(blank.items[0].no, null); // hocanın bilerek sildiği numara geri gelmez
 });
+require('../www/js/orders.js'); require('../www/js/plays.js');
+const squad = () => { const d = T.newDoc(); T.applyFormation(d, 'a', '4-3-3', 'full'); T.applyFormation(d, 'b', '4-4-2', 'full'); d.items.push({ id: 'top', t: 'e', k: 'ball', x: 0, y: 0 }); return d; };
+test('Komut: pas topu arkadaşa götürür, koşu oyuncuyu hedefe; komut kalkınca oyuncu yerinde kalır', () => {
+  const d = squad(), [a, b] = [10, 7].map(n => players(d, 'a').find(p => p.no === n)); T.giveBall(d, a.id, 0); assert(T.ballOf(d, a.id, 0)); T.giveOrders(d, [{ id: a.id, k: 'pass', tg: b.id }, { id: b.id, k: 'run', to: [60, 30] }]); T.syncFrames(d);
+  assert.equal(d.frames.length, 2); assert(T.ballOf(d, b.id, 1), 'top pası alanda olmalı'); assert(!T.ballOf(d, a.id, 1)); assert(Math.hypot(b.tr[1][0] - 60, b.tr[1][1] - 30) < .01); assert(d.frames[1].s >= .5);
+  T.cancelOrder(d, 1, b.id); T.syncFrames(d); assert(Math.hypot(b.tr[1][0] - b.tr[0][0], b.tr[1][1] - b.tr[0][1]) < .01); assert(T.ballOf(d, b.id, 1));
+});
+test('Komut: bozuk ve silinmiş oyuncuya ait komutlar temizlenir; komutsuz eski kayıt hiç değişmez; kaydet-aç aynı kalır', () => {
+  const d = squad(), a = players(d, 'a')[5]; T.giveOrders(d, [{ id: a.id, k: 'run', to: [40, 20] }]); T.syncFrames(d); const n = T.normalize(T.clone(d)); assert.deepEqual(T.normalize(T.clone(n)), n); assert.equal(T.orderAt(n, 1, a.id).k, 'run');
+  const x = T.clone(d); x.frames[1].c.push({ id: 'yok', k: 'run', to: [1, 1] }, { id: a.id, k: 'uçur' }, null); assert.equal(T.normalize(x).frames[1].c.length, 1);
+  const old = squad(); T.addFrame(old); T.syncFrames(old); assert(!JSON.stringify(T.normalize(T.clone(old)).frames).includes('"c"'));
+});
+test('Komut: takım komutu kaleciyi oynatmaz ve kimseyi sahadan çıkarmaz', () => {
+  for (const k of Object.keys(T.TEAMS)) for (const t of ['a', 'b']) { const d = squad(); T.giveBall(d, players(d, t === 'a' ? 'b' : 'a')[9].id, 0); const l = T.teamOrders(d, t, k); if (!l || !l.length) continue; T.giveOrders(d, l); T.syncFrames(d); const [x, y, w, h] = T.area(d); for (const p of players(d, t)) { const q = (p.tr || [])[1]; if (q) assert(q[0] >= x - 3 && q[0] <= x + w + 3 && q[1] >= y - 3 && q[1] <= y + h + 3, k + ' ' + p.no + ' ' + q); } if (k === 'up') assert(!l.some(o => players(d, t).find(p => p.id === o.id).gk)); }
+});
+test('Hazır hareketler: hepsi geçerli tahta, topu oynayan her komutta top gerçekten o oyuncuda', () => {
+  assert.equal(T.PLAYS.length, 9); for (const p of T.PLAYS) { const d = p.make(), n = T.normalize(T.clone(d)); assert.deepEqual(T.normalize(T.clone(n)), n, p.k); assert(n.frames.length > 2, p.k); n.frames.forEach((f, k) => (f.c || []).forEach(o => { const K = T.ORDERS[o.k]; assert(K, p.k); if (o.tg) assert(n.items.some(i => i.id === o.tg), p.k); if (K.ball) assert(T.ballOf(n, o.id, k - 1), `${p.k}: adım ${k} ${T.orderText(n, o)}`); })); }
+});
 console.log(`\nToplam: ${n}  Geçti: ${n}`);

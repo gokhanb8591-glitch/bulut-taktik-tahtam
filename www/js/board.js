@@ -24,6 +24,7 @@
     vest: '<path d="M8 4v4c0 2-2 3-2 5v7h12v-7c0-2-2-3-2-5V4M8 4c0 6 8 6 8 0"/>', book: '<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.500h.010"/>', up: '<path d="M6 14l6-6 6 6"/>', down: '<path d="M6 10l6 6 6-6"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   });
   Object.assign(IC, { cube: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', share: '<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="5.500" r="2.500"/><circle cx="17" cy="18.500" r="2.500"/><path d="M8.200 10.800l6.600-4M8.200 13.200l6.600 4"/>', link: '<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>', img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4 3 2.500 4-4.500 5 5"/>', video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' });
+  Object.assign(IC, { cmd: '<circle cx="9" cy="14.500" r="5"/><path d="M12.500 11L20.500 8.500v4L14 14M9 14.500h.010M9 6.500V3.500M4.500 8L3 6"/>', cross: '<path d="M4 19C5 5 15 3 19 14M14.500 11.500L19 14l2-5"/>', shoot: '<path d="M4 5h16v11M4 5v11"/><circle cx="12" cy="13" r="2.500"/><path d="M8 20l2-3M16 20l-2-3"/>', header: '<circle cx="9" cy="13" r="4.500"/><circle cx="17" cy="6" r="2.500"/><path d="M4 21c1-3 9-3 10 0"/>', sprint: '<path d="M4 6l6 6-6 6M11 6l6 6-6 6M20 6v12"/>', press: '<circle cx="17" cy="12" r="3.500"/><path d="M3 12h8M8 8.500l3.500 3.500L8 15.500M3 6h4M3 18h4"/>', mark: '<circle cx="8" cy="12" r="3.500"/><circle cx="16" cy="12" r="3.500"/><path d="M3 5h4M3 5v4M21 19h-4M21 19v-4"/>', tackle: '<path d="M3 18l8-3 5 1M11 15L8 9M4 21h16"/><circle cx="19" cy="15" r="2.500"/><circle cx="7" cy="6" r="2"/>', save: '<path d="M6 20v-8M6 12V7a1.500 1.500 0 013 0v4M9 11V5a1.500 1.500 0 013 0v6M12 11V6a1.500 1.500 0 013 0v6M15 12V9a1.500 1.500 0 013 0v6c0 4-2 6-5 6H9l-3-2"/>', back: '<path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3"/>', hold: '<circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/>', team: '<circle cx="7" cy="8" r="2.500"/><circle cx="17" cy="8" r="2.500"/><circle cx="12" cy="6" r="2.500"/><path d="M3 18c0-6 8-6 8 0M13 18c0-6 8-6 8 0"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>', note: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 8h8M8 12h5"/>' });
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
   const mctx = document.createElement('canvas').getContext('2d'); T.setMeasure(mctx);
   const say = () => {};
@@ -135,8 +136,9 @@
   function newSheet(done) {
     const made = r => done ? done(r) : openEditor(r);
     const tpls = recs('board').filter(r => r.tpl && !r.deleted).sort(byDate), P = [[tr("bos_saha"), null, 'full'], [tr("11_e_11"), '4-4-2', 'full'], [tr("8_e_8"), '3-3-1', 'full'], [tr("7_ye_7"), '2-3-1', 'full'], [tr("yari_saha"), null, 'half'], [tr("futsal"), '1-2-1', 'futsal']];
-    const s = sheet(tr("yeni_tahta"), `<div class="pt">${P.map((p, i) => `<button type="button" data-p="${i}"><canvas></canvas>${p[0]}</button>`).join('')}</div><button type="button" class="mi" data-ph>${ic('img')}<span>${tr("fotograf_ustune_ciz")}</span></button>${tpls.length ? `<h4>${tr("sablonlarim")}</h4>${tpls.map(r => `<button type="button" class="mi" data-t="${r.uid}">${ic('star')}<span>${esc(r.name)}</span></button>`).join('')}` : ''}`);
+    const s = sheet(tr("yeni_tahta"), `<div class="pt">${P.map((p, i) => `<button type="button" data-p="${i}"><canvas></canvas>${p[0]}</button>`).join('')}</div><button type="button" class="mi" data-hz>${ic('cmd')}<span>${tr("hz_ac")}</span></button><button type="button" class="mi" data-ph>${ic('img')}<span>${tr("fotograf_ustune_ciz")}</span></button>${tpls.length ? `<h4>${tr("sablonlarim")}</h4>${tpls.map(r => `<button type="button" class="mi" data-t="${r.uid}">${ic('star')}<span>${esc(r.name)}</span></button>`).join('')}` : ''}`);
     const orient = innerWidth > innerHeight ? 'h' : 'v', mk = p => { const d = T.newDoc({ type: p[2], orient }); if (p[1]) T.applyFormation(d, 'a', p[1], 'half'); return d; };
+    $('[data-hz]', s).onclick = () => playsSheet(done ? null : L.folder, r => { made(r); if (!done) setTool('cmd'); });
     $('[data-ph]', s).onclick = () => OUT.pickPhoto(async f => { closeSheet(); const d = T.newDoc({ orient }); T.setPitch(d, 'photo', f); made(await ST.create({ name: tr("fotograf_2", new Date().toLocaleDateString(BTT_LOCALE, { day: 'numeric', month: 'long' })), folder: done ? null : L.folder, data: d })); });
     $$('[data-p]', s).forEach(b => { const p = P[+b.dataset.p]; thumb($('canvas', b), Object.assign(mk(p), { show: { names: false, dirs: false } })); b.onclick = async () => { closeSheet(); made(await ST.create({ name: tr("tahta_2", new Date().toLocaleDateString(BTT_LOCALE, { day: 'numeric', month: 'long' })), folder: done ? null : L.folder, data: mk(p) })); }; });
     $$('[data-t]', s).forEach(b => b.onclick = async () => { closeSheet(); const r = S.items.get(b.dataset.t); done ? done(await ST.create({ name: r.name, data: T.clone(r.data) })) : fromTemplate(r); });
@@ -154,21 +156,21 @@
     app.innerHTML = `<div class="ed"><div class="top"><button type="button" class="ib" data-a="back" aria-label="${tr("tahta_listesine_don")}">${ic('back')}</button><button type="button" class="nm" data-a="name"><i class="dot"></i><b></b></button>${ro ? `<button type="button" class="btn g" data-a="copyro">${tr("kopyasini_al")}</button><button type="button" class="ib" data-a="share" aria-label="${tr("paylas_ve_sun")}">${ic('share')}</button>` : `<button type="button" class="ib" data-a="undo" aria-label="${tr("geri_al")}">${ic('undo')}</button><button type="button" class="ib" data-a="redo" aria-label="${tr("yinele")}">${ic('redo')}</button><button type="button" class="ib" data-a="share" aria-label="${tr("paylas_ve_sun")}">${ic('share')}</button><button type="button" class="ib" data-a="more" aria-label="${tr("tahta_secenekleri")}">${ic('more')}</button>`}</div><div class="cv"><canvas></canvas></div><div class="bn" hidden></div><div class="sb"></div>${ro ? '' : '<div class="tl"></div>'}</div>`;
     E.cv = $('.cv canvas'); E.g = E.cv.getContext('2d');
     onTap($('.top'), '[data-a]', b => topAct(b.dataset.a)); if (!ro) onTap($('.tl'), '[data-tool]', b => setTool(b.dataset.tool)); onTap($('.sb'), '[data-s]', b => subAct(b.dataset.s));
-    E.ro_ = new ResizeObserver(size); E.ro_.observe($('.cv')); bind(E.cv); size(); bars();
+    E.ro_ = new ResizeObserver(size); E.ro_.observe($('.cv')); bind(E.cv); size(); bars(); tools3(); if (pen.d3 && E.doc.pitch.type !== 'photo') enter3();
   }
-  function closeEditor() { if (!E) return; stop(); finishPoly(true); E.ro_.disconnect(); E = null; closeSheet(); PL.open() ? PL.render() : renderList(); }
+  function closeEditor() { if (!E) return; stop(); finishPoly(true); E.ro_.disconnect(); leave3(); E = null; closeSheet(); PL.open() ? PL.render() : renderList(); }
   const goBack = () => { if (history.state && (history.state.ed || history.state.se)) history.back(); else if (E) closeEditor(); else PL.close(); };
   addEventListener('popstate', () => { if (SHOW && !sheetEl) { SHOW.close(); history.pushState(E ? { ed: 1 } : PL.open() ? { se: 1 } : {}, ''); return; } if (!E && !PL.open()) return; if (sheetEl) { closeSheet(); history.pushState(E ? { ed: 1 } : { se: 1 }, ''); return; } E ? closeEditor() : PL.close(); });
   /** Uygulamadaki geri tuşu: işlendi ise true. */
-  window.bttBack = () => { const v = $('.vd'); if (v) { v.remove(); return true; } if (sheetEl) { closeSheet(); return true; } if (sheetEl) { closeSheet(); return true; } if (SHOW) { SHOW.close(); return true; } if (E || PL.open()) { goBack(); return true; } return false; };
+  window.bttBack = () => { const v = $('.vd'); if (v) { v.remove(); return true; } if (sheetEl) { closeSheet(); return true; } if (SHOW) { SHOW.close(); return true; } if (E || PL.open()) { goBack(); return true; } return false; };
 
-  function size() { if (!E) return; const b = E.cv.parentNode.getBoundingClientRect(), k = Math.min(2.5, devicePixelRatio || 1); E.W = b.width; E.H = b.height; E.k = k; E.cv.width = Math.round(b.width * k); E.cv.height = Math.round(b.height * k); cam(); draw(); }
+  function size() { if (!E) return; const b = E.cv.parentNode.getBoundingClientRect(), k = Math.min(2.5, devicePixelRatio || 1); E.W = b.width; E.H = b.height; E.k = k; E.cv.width = Math.round(b.width * k); E.cv.height = Math.round(b.height * k); if (E.d3 && E.d3.size(E.W, E.H)) E.d3.view(E.v3, false, eyeId()); cam(); draw(); }
   let raf = 0; const paint = () => { if (E && !raf) raf = requestAnimationFrame(draw); };
   function cam() { // Yakınken saha ekrandan kaçmasın.
     const c = E.cam, w = T.makeView(E.doc, E.W, E.H, { z: c.z, x: 0, y: 0 }), mx = Math.max(0, (w.vw * w.s - E.W) / 2), my = Math.max(0, (w.vh * w.s - E.H) / 2); c.x = T.clamp(c.x, -mx, mx); c.y = T.clamp(c.y, -my, my);
-    const f = $('.cv .fl'); if (c.z > 1.02 && !f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fl'; b.textContent = tr("sigdir"); b.onclick = () => { E.cam = { z: 1, x: 0, y: 0 }; cam(); paint(); }; $('.cv').append(b); } else if (c.z <= 1.02 && f) f.remove();
+    const f = $('.cv .fl'); if (E.d3) { if (f) f.remove(); return; } if (c.z > 1.02 && !f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fl'; b.textContent = tr("sigdir"); b.onclick = () => { E.cam = { z: 1, x: 0, y: 0 }; cam(); paint(); }; $('.cv').append(b); } else if (c.z <= 1.02 && f) f.remove();
   }
-  const ext = it => it.t === 'e' ? Math.max(...T.equipBox(E.doc, it, E.view)) : T.radius(E.doc) * E.view.s;
+  const ext = it => { const w = E.view, v = w.d3 ? { ...w, s: w.at(it.x, it.y) } : w; return it.t === 'e' ? Math.max(...T.equipBox(E.doc, it, v)) : T.radius(E.doc) * v.s; };
   /** Hareket ekranında önceki kareden gelen yollar: soluk çıkış yeri ve kesik iz. */
   function trails(g, d, w) {
     g.save(); g.strokeStyle = g.fillStyle = d.pitch.theme === 'light' ? '#0F1728' : '#FFFFFF'; g.lineWidth = 2.5;
@@ -177,16 +179,20 @@
   }
   const selItems = () => E.doc.items.filter(i => E.sel.has(i.id));
   function draw() {
-    raf = 0; if (!E) return; const ph = E.doc.pitch.photo; if (ph && !SH.get(ph)) SH.load(ph).then(i => i && paint()); const g = E.g, d = E.play ? E.play.pl.doc : E.doc; g.setTransform(E.k, 0, 0, E.k, 0, 0); const w = E.view = T.makeView(d, E.W, E.H, E.cam); T.drawPitch(g, d, w); if (E.play) { T.drawItems(g, d, w, photo); return; } if (E.tool === 'anim') trails(g, d, w); T.drawItems(g, d, w, photo);
+    raf = 0; if (!E) return; const ph = E.doc.pitch.photo; if (ph && !SH.get(ph)) SH.load(ph).then(i => i && paint()); const g = E.g, d = E.play ? E.play.pl.doc : E.doc; if (E.d3) return E.d3.frame(d, !!(E.G && E.G.dirty)); /* üstündeki seçim ve tutamaçları over3 çizer */ g.setTransform(E.k, 0, 0, E.k, 0, 0); const w = E.view = T.makeView(d, E.W, E.H, E.cam); T.drawPitch(g, d, w); if (E.play) { T.drawItems(g, d, w, photo); return; } if (E.tool === 'anim') trails(g, d, w); T.drawItems(g, d, w, photo); over(g, d, w);
+  }
+  /** Tahtanın üstüne gelenler: seçim, tutamaçlar, sürüklenen komut. İki görünümde de aynı. */
+  function over(g, d, w) {
     if (E.poly) { const p = E.poly.p.map(q => T.toV(w, ...q)); g.strokeStyle = g.fillStyle = E.poly.color; g.lineWidth = 2.5; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); p.forEach((q, i) => { g.beginPath(); g.arc(q[0], q[1], i ? 5 : 9, 0, 7); g.fill(); g.strokeStyle = '#17323A'; g.lineWidth = 1.5; g.stroke(); }); }
     const sel = selItems();
     for (const it of sel) {
       g.save(); g.setLineDash([6, 4]); g.lineWidth = 5; g.strokeStyle = 'rgba(12,34,38,.55)';
-      const ring = () => { g.beginPath(); if (it.t !== 's') { const c = T.toV(w, it.x, it.y); g.arc(c[0], c[1], ext(it) + 6, 0, 7); } else if (it.k === 'text') { const b = T.textBox(g, d, it, w); g.rect(b.x - 6, b.y - 4, b.w + 12, b.h + 8); } else { const b = T.bbox(it), p = T.toV(w, b[0], b[1]), q = T.toV(w, b[2], b[3]); g.rect(Math.min(p[0], q[0]) - 8, Math.min(p[1], q[1]) - 8, Math.abs(p[0] - q[0]) + 16, Math.abs(p[1] - q[1]) + 16); } g.stroke(); };
+      const ring = () => { g.beginPath(); if (it.t !== 's' && w.d3) { const R = T.figure(d) * (it.t === 'p' ? .8 : .7); for (let i = 0; i <= 32; i++) g.lineTo(...T.toV(w, it.x + R * Math.cos(i * Math.PI / 16), it.y + R * Math.sin(i * Math.PI / 16))); } else if (it.t !== 's') { const c = T.toV(w, it.x, it.y); g.arc(c[0], c[1], ext(it) + 6, 0, 7); } else if (it.k === 'text') { const b = T.textBox(g, d, it, w); g.rect(b.x - 6, b.y - 4, b.w + 12, b.h + 8); } else { const b = T.bbox(it), p = T.toV(w, b[0], b[1]), q = T.toV(w, b[2], b[3]); g.rect(Math.min(p[0], q[0]) - 8, Math.min(p[1], q[1]) - 8, Math.abs(p[0] - q[0]) + 16, Math.abs(p[1] - q[1]) + 16); } g.stroke(); };
       ring(); g.lineWidth = 2; g.strokeStyle = '#FFFFFF'; ring(); g.restore();
       if (it.lock) { const c = T.toV(w, ...T.center(it)); T.drawLock(g, c[0], c[1] - (it.t !== 's' ? ext(it) + 6 : 0)); }
     }
     if (!E.ro && (E.tool === 'sel' || E.tool === 'anim')) for (const h of handles()) { g.beginPath(); g.arc(h.v[0], h.v[1], h.k === 'rot' ? 11 : 9, 0, 7); g.fillStyle = h.k === 'mid' || h.k === 'bend' ? '#FFD43B' : '#FFFFFF'; g.fill(); g.strokeStyle = '#07858F'; g.lineWidth = 3; g.stroke(); if (h.k === 'rot') { g.lineWidth = 2; g.beginPath(); g.arc(h.v[0], h.v[1], 4.5, .6, 5.2); g.stroke(); } if (h.k === 'scale') { g.lineWidth = 2; g.beginPath(); g.moveTo(h.v[0] - 4, h.v[1] + 4); g.lineTo(h.v[0] + 4, h.v[1] - 4); g.stroke(); } }
+    if (E.G && E.G.type === 'order' && E.G.moved) { const o = quick(E.G), a = T.toV(w, E.G.it.x, E.G.it.y), b = E.G.p, c = T.ORDERS[o.k]; g.lineCap = 'round'; for (const [s, l] of [['rgba(8,22,30,.55)', 8], [c.color, 4]]) { g.strokeStyle = s; g.lineWidth = l; g.setLineDash(c.ball ? [] : [9, 9]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } g.setLineDash([]); g.beginPath(); g.arc(b[0], b[1], 11, 0, 7); g.lineWidth = 3; g.stroke(); T.pill(g, c.label, b[0], b[1] - 44, 15, c.color); }
     if (E.G && E.G.type === 'marquee') { const [a, b] = [E.G.p0, E.G.p]; g.fillStyle = 'rgba(22,199,217,.18)'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.setLineDash([]); }
   }
   /** Tek seçili öğenin tutamaçları: oyuncuda yön, çizimde uçlar ve kıvrım. */
@@ -194,7 +200,7 @@
     const s = selItems(); if (s.length !== 1 || s[0].lock) return []; const it = s[0], w = E.view, d = E.doc;
     const tr = E.tool === 'anim' && T.trail(d, it), bend = tr ? [{ k: 'bend', it, v: T.toV(w, ...(tr.m || [(tr.a[0] + tr.b[0]) / 2, (tr.a[1] + tr.b[1]) / 2])) }] : [];
     if (it.t === 'e') { const c = T.toV(w, it.x, it.y), up = T.EQUIP[it.k].up, a = T.equipAngle(w, it) - (up ? Math.PI / 2 : 0), R = Math.max(40, ext(it) + 26), at = (k, q) => ({ k, it, v: [c[0] + Math.cos(q) * R, c[1] + Math.sin(q) * R] }); return [...bend, at('rot', a), at('scale', a + 1.9)]; }
-    if (it.t === 'p') { if (!d.show.dirs) return bend; const a = T.viewAngle(w, T.dirOf(it)), c = T.toV(w, it.x, it.y), R = T.radius(d) * w.s * 1.6 + 24; return [...bend, { k: 'rot', it, v: [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R] }]; }
+    if (it.t === 'p') { if (!d.show.dirs) return bend; const a = T.viewAngle(w, T.dirOf(it), w.d3 ? it.x : 0, w.d3 ? it.y : 0), c = T.toV(w, it.x, it.y), R = ext(it) * (w.d3 ? .9 : 1.6) + 24; return [...bend, { k: 'rot', it, v: [c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R] }]; }
     if (it.k === 'free' || it.k === 'text') return [];
     const o = it.p.map((q, i) => ({ k: 'pt', i, it, v: T.toV(w, ...q) })); if (T.ARROW.includes(it.k)) o.push({ k: 'mid', it, v: T.toV(w, ...(it.m || [(it.p[0][0] + it.p[1][0]) / 2, (it.p[0][1] + it.p[1][1]) / 2])) }); return o;
   }
@@ -220,7 +226,7 @@
     P.raf = requestAnimationFrame(tick);
   }
   function timeline() {
-    const sb = $('.sb'), n = frames(), b = (k, i, t, c = '') => `<button type="button" data-s="${k}" class="${c}">${i.startsWith('<') ? i : ic(i)}${t}</button>`, cur = E.play ? Math.floor(E.play.t) : E.doc.fi, x = sb.scrollLeft, y = sb.scrollTop, on = E.play && E.play.on;
+    if (E.tool === 'cmd') return cmdBar(); const sb = $('.sb'), n = frames(), b = (k, i, t, c = '') => `<button type="button" data-s="${k}" class="${c}">${i.startsWith('<') ? i : ic(i)}${t}</button>`, cur = E.play ? Math.floor(E.play.t) : E.doc.fi, x = sb.scrollLeft, y = sb.scrollTop, on = E.play && E.play.on;
     sb.innerHTML = n < 2 ? (E.ro ? '' : `<p>${tr("kare_ekle_sonra_oyunculari_ve_topu")}</p>${b('fadd', 'plus', tr("kare_ekle"), 'st')}`) :
       b('play', on ? 'pause' : 'play', on ? tr("durdur") : tr("oynat"), 'pl0') + b('spd', `<i class="fr sp">${String(pen.sp).replace('.', ',')}x</i>`, tr("hiz")) + b('loop', 'loop', tr("dongu"), pen.loop ? 'on' : '') + b('fprev', 'prev', tr("onceki")) + b('fnext', 'next', tr("sonraki")) + E.doc.frames.map((f, i) => b('f:' + i, `<i class="fr">${i + 1}</i>`, i ? tr("sn", String(f.s).replace('.', ',')) : tr("basla"), i === cur ? 'on' : '')).join('') + (E.ro ? '' : b('fmenu', 'clock', tr("sure")) + b('fdel', 'del', tr("kareyi_sil"), 'st s2 d') + b('fadd', 'plus', tr("kare_ekle"), 'st'));
     sb.scrollLeft = x; sb.scrollTop = y; const c = $('[data-s="f:' + cur + '"]', sb); if (!c || on) return;
@@ -231,7 +237,7 @@
   function delFrame() { const k = E.doc.fi; T.delFrame(E.doc, k); E.sel.clear(); commit(); toast(tr("kare_silindi_geri_al_ile_doner", k + 1)); }
   function frameMenu() {
     const k = E.doc.fi, s = sheet(`${k + 1}. kare`, `${k ? `<h4>${tr("bu_kareye_gecis_suresi")}</h4>${seg('d', [[.5, '0,5'], [1, '1'], [1.5, '1,5'], [2, '2'], [3, '3'], [5, '5 sn']], E.doc.frames[k].s)}` : `<p class="note">${tr("ilk_kare_baslangic_yeridir_sure_sonraki")}</p>`}<button type="button" class="mi" data-a1>${ic('clock')}<span>${tr("bu_sureyi_butun_karelere_uygula")}</span></button><button type="button" class="mi d" data-a2>${ic('del')}<span>${tr("bu_kareyi_sil")}</span></button><button type="button" class="mi d" data-a3>${ic('clear')}<span>${tr("butun_hareketi_kaldir")}</span></button>`);
-    on(s, 'd', v => { E.doc.frames[k].s = +v; commit(); frameMenu(); }); $('[data-a1]', s).onclick = () => { closeSheet(); const v = E.doc.frames[k || 1].s; E.doc.frames.forEach(f => { f.s = v; }); commit(); };
+    on(s, 'd', v => { E.doc.frames[k].s = +v; delete E.doc.frames[k].a; commit(); frameMenu(); }); $('[data-a1]', s).onclick = () => { closeSheet(); const v = E.doc.frames[k || 1].s; E.doc.frames.forEach(f => { f.s = v; delete f.a; }); commit(); };
     $('[data-a2]', s).onclick = () => { closeSheet(); delFrame(); }; $('[data-a3]', s).onclick = () => { closeSheet(); T.setFrame(E.doc, 0); delete E.doc.frames; commit(); toast(tr("hareket_kaldirildi_ilk_kare_kaldi")); };
   }
   function ytBadge() { const o = $('.cv .yb'); if (!E.doc.yt) { if (o) o.remove(); return; } const b = o || document.createElement('button'); b.type = 'button'; b.className = 'fb yb'; b.innerHTML = ic('video') + (E.doc.yt.length > 1 ? tr("video_3", E.doc.yt.length) : tr("video")); b.onclick = () => { stop(); if (!E.ro) timelineIf(); E.doc.yt.length > 1 ? OUT.yt(E.doc, commit, E.ro) : SH.video(E.doc.yt[0]); }; if (!o) $('.cv').append(b); }
@@ -244,7 +250,7 @@
     const me = { id: E.rec.uid, name: E.rec.name, sub: '', load: () => Promise.resolve(T.clone(E.doc)) }, slot = r => ({ id: r.uid, name: r.name, sub: '', load: () => Promise.resolve(r.data) }); let l = E.ro ? [me] : (PL.open() ? PL.slides() : recs('board').filter(r => !r.deleted && !r.tpl && (r.folder || null) === (E.rec.folder || null)).sort(byDate).map(slot));
     let i = l.findIndex(x => x.id === me.id); if (i < 0) { l = [me, ...l]; i = 0; } else l[i] = { ...l[i], load: me.load }; present(l, i, d3 === true);
   }
-  function badge() { const o = $('.cv .fb:not(.yb)'), show = !E.ro && frames() > 1 && E.tool !== 'anim'; if (!show) { if (o) o.remove(); return; } const b = o || document.createElement('button'); b.type = 'button'; b.className = 'fb'; b.textContent = tr("kare_2", E.doc.fi + 1, frames()); b.onclick = () => setTool('anim'); if (!o) $('.cv').append(b); }
+  function badge() { const o = $('.cv .fb:not(.yb)'), show = !E.ro && frames() > 1 && E.tool !== 'anim' && E.tool !== 'cmd'; if (!show) { if (o) o.remove(); return; } const b = o || document.createElement('button'); b.type = 'button'; b.className = 'fb'; b.textContent = tr("kare_2", E.doc.fi + 1, frames()); b.onclick = () => setTool('anim'); if (!o) $('.cv').append(b); }
 
   function step(from, to) { stop(); if (E.poly) { if (from === E.undo) { E.poly.p.pop(); if (!E.poly.p.length) E.poly = null; bars(); paint(); } return; } if (!from.length) return; to.push(E.snap); E.snap = from.pop(); const o = E.doc.pitch; E.doc = T.normalize(JSON.parse(E.snap)); if (o.type !== E.doc.pitch.type || o.orient !== E.doc.pitch.orient) E.cam = { z: 1, x: 0, y: 0 }; const ids = new Set(E.doc.items.map(i => i.id)); E.sel = new Set([...E.sel].filter(i => ids.has(i))); cam(); save(); bars(); paint(); }
   const revert = () => { E.doc = T.normalize(JSON.parse(E.snap)); };
@@ -270,18 +276,18 @@
 
   // ---------- Çubuklar ----------
   function title() { const r = E.rec, n = $('.top .nm b'); if (!n) return; n.textContent = r.name; const d = $('.top .dot'); d.className = 'dot ' + window.bttSync.dot(); d.hidden = E.ro; d.title = stateText(); }
-  const TOOLS = [['sel', tr("sec"), 'sel'], ['draw', tr("ciz"), 'draw'], ['equip', tr("malzeme"), 'equip'], ['anim', tr("hareket"), 'anim'], ['form', tr("dizilis"), 'form'], ['squad', tr("kadro"), 'squad'], ['pitch', tr("saha"), 'pitch']];
+  const TOOLS = [['sel', tr("sec"), 'sel'], ['cmd', tr("km"), 'cmd'], ['draw', tr("ciz"), 'draw'], ['equip', tr("malzeme"), 'equip'], ['anim', tr("hareket"), 'anim'], ['form', tr("dizilis"), 'form'], ['squad', tr("kadro"), 'squad'], ['pitch', tr("saha"), 'pitch']];
   function bars() {
-    title(); benchBar(); const sb = $('.sb'); ytBadge(); if (E.ro) { timeline(); return; } badge();
+    title(); benchBar(); const sb = $('.sb'); ytBadge(); if (!!$('.cv .t3') === (E.doc.pitch.type === 'photo')) tools3(); if (E.ro) { timeline(); return; } badge();
     $('[data-a=undo]').disabled = !E.undo.length && !E.poly; $('[data-a=redo]').disabled = !E.redo.length || !!E.poly;
     $('.tl').innerHTML = TOOLS.map(([k, t, i]) => `<button type="button" data-tool="${k}" class="${E.tool === k || (k === 'draw' && E.tool === 'erase') ? 'on' : ''}" aria-pressed="${E.tool === k}">${ic(i)}${t}</button>`).join('');
     const b = (k, i, t, c = '') => `<button type="button" data-s="${k}" class="${c}">${i.startsWith('<') ? i : ic(i)}${t}</button>`, sel = selItems(), one = sel.length === 1 ? sel[0] : null; let h = '';
-    if (E.tool === 'anim') return timeline();
+    steps(); if (E.tool === 'anim') return timeline(); if (E.tool === 'cmd') return cmdBar();
     if (E.tool === 'equip') h = Object.entries(T.EQUIP).map(([k, t]) => b('e:' + k, k, t.label, pen.ek === k ? 'on' : '')).join('') + (pen.ek === 'ball' ? '' : b('style', `<i class="sw" style="background:${eqColor(pen.ek)}"></i>`, tr("renk_2"), 'st'));
     else if (E.tool === 'draw' || E.tool === 'erase') h = (E.poly ? b('polyok', 'all', tr("bolgeyi_bitir"), 'on') + b('polyno', 'close', tr("vazgec")) : b('erase', 'erase', tr("silgi"), E.tool === 'erase' ? 'on' : '') + Object.entries(T.DRAW).map(([k, t]) => b('k:' + k, k, t, E.tool === 'draw' && pen.k === k ? 'on' : '')).join('')) + b('style', `<i class="sw" style="background:${pen.color}"></i>`, tr("stil"), 'st');
     else if (E.tool === 'sel' && (sel.length || E.multi)) {
       const lk = sel.length && sel.every(i => i.lock), two = sel.length === 2 && sel.every(i => i.t === 'p') && sel[0].team === sel[1].team;
-      h = b('multi', 'multi', tr("coklu_sec"), E.multi ? 'on' : '') + (one && one.t === 'p' ? b('edit', 'edit', tr("duzenle_2")) + b('tobench', 'bench', tr("yedege_al")) : '') + (one && one.k === 'text' ? b('edit', 'edit', tr("yaziyi_degistir")) : '') + (sel.some(i => i.t === 'p') ? b('vest', 'vest', tr("yelek")) : '') + (sel.some(i => i.t === 's' || (i.t === 'e' && i.k !== 'ball')) ? b('style', 'draw', tr("stil")) : '') + (sel.some(i => i.t === 'p') ? b('link', 'link', sel.every(i => T.linkOf(E.doc, i.id)) ? tr("bag") : tr("bagla")) : '') + (two ? b('swap', 'swap', tr("yer_degistir")) : '') + (sel.length > 1 ? b('align', 'align', tr("hizala")) : '')
+      h = b('multi', 'multi', tr("coklu_sec"), E.multi ? 'on' : '') + (one && one.t === 'p' ? b('cmd', 'cmd', tr("km")) + b('edit', 'edit', tr("duzenle_2")) + b('tobench', 'bench', tr("yedege_al")) : '') + (one && one.k === 'text' ? b('edit', 'edit', tr("yaziyi_degistir")) : '') + (sel.some(i => i.t === 'p') ? b('vest', 'vest', tr("yelek")) : '') + (sel.some(i => i.t === 's' || (i.t === 'e' && i.k !== 'ball')) ? b('style', 'draw', tr("stil")) : '') + (sel.some(i => i.t === 'p') ? b('link', 'link', sel.every(i => T.linkOf(E.doc, i.id)) ? tr("bag") : tr("bagla")) : '') + (two ? b('swap', 'swap', tr("yer_degistir")) : '') + (sel.length > 1 ? b('align', 'align', tr("hizala")) : '')
         + (sel.length ? b('copy', 'copy', tr("kopyala")) + b('lock', lk ? 'unlock' : 'lock', lk ? tr("kilidi_ac") : tr("kilitle")) + b('del', 'del', tr("sil"), 'd') : '');
     }
     // Çubuk boşken de yerini korur: seçim yapınca saha kayıp parmağın altından kaçmasın.
@@ -293,7 +299,7 @@
     n.classList.toggle('fit', n.scrollWidth <= n.clientWidth + 1); // sığıyorsa çip her yöne sürüklenebilir
     if (!E.ro) $$('.bc', n).forEach(bindBench);
   }
-  function setTool(k) { if (k === 'form') return formSheet(); if (k === 'squad') return squadSheet(); if (k === 'pitch') return pitchSheet(); finishPoly(true); stop(); E.tool = k; if (k !== 'sel') { E.sel.clear(); E.multi = false; }
+  function setTool(k) { if (k === 'form') return formSheet(); if (k === 'squad') return squadSheet(); if (k === 'pitch') return pitchSheet(); finishPoly(true); stop(); E.ask = null; E.tool = k; if (k === 'cmd') { const s = selItems().filter(i => i.t === 'p'); E.multi = false; E.sel = new Set(s.length === 1 ? [s[0].id] : []); hint('cmd', tr("km_ilk")); } else if (k !== 'sel') { E.sel.clear(); E.multi = false; }
     if (k === 'equip') hint('equip', tr("malzemeyi_sec_sahada_istedigin_yere_dokun")); if (k === 'erase') hint('erase', tr("silmek_istedigin_cizimin_ya_da_malzemenin")); bars(); paint(); }
   const hinted = new Set(); function hint(k, t) { if (hinted.has(k)) return; hinted.add(k); toast(t); }
   const eqColor = k => pen.ec[k] || T.EQUIP[k].color;
@@ -309,7 +315,7 @@
   const selectAll = () => { E.tool = 'sel'; E.multi = true; E.sel = new Set(E.doc.items.filter(i => !i.lock && T.visible(E.doc, i)).map(i => i.id)); bars(); paint(); };
   function subAct(a) {
     if (a.startsWith('k:')) { finishPoly(true); pen.k = a.slice(2); savePen(); E.tool = 'draw'; return bars(); }
-    if (a.startsWith('e:')) { pen.ek = a.slice(2); savePen(); return bars(); } if (a.startsWith('f:')) return goFrame(+a.slice(2)); if (a === 'erase') return setTool('erase');
+    if (a.startsWith('e:')) { pen.ek = a.slice(2); savePen(); return bars(); } if (a.startsWith('f:')) return goFrame(+a.slice(2)); if (a === 'erase') return setTool('erase'); if (a === 'cmd') return setTool('cmd'); if (a.startsWith('o:')) return askOrder(a.slice(2)); if (a.startsWith('c:')) return cmdAct(a.slice(2));
     const s = selItems();
     ({ vest: () => vestSheet(s), play: playPause, fprev: () => goFrame((E.play ? Math.ceil(E.play.t) : E.doc.fi) - 1), fnext: () => goFrame((E.play ? Math.floor(E.play.t) : E.doc.fi) + 1), fmenu: () => { goFrame(E.play ? Math.floor(E.play.t) : E.doc.fi); frameMenu(); }, fdel: () => { goFrame(E.play ? Math.floor(E.play.t) : E.doc.fi); delFrame(); }, spd: () => { pen.sp = { .5: 1, 1: 2, 2: .5 }[pen.sp] || 1; savePen(); timeline(); }, loop: () => { pen.loop = pen.loop ? 0 : 1; savePen(); timeline(); },
       fadd: () => { goFrame(E.play ? Math.floor(E.play.t) : E.doc.fi || 0); if (!T.addFrame(E.doc)) return toast(tr("en_cok_kare_olur", T.MAX_FRAMES)); commit(); hint('fr', tr("simdi_oyunculari_ve_topu_yeni_yerlerine")); }, style: styleSheet, polyok: () => finishPoly(), polyno: () => finishPoly(true), multi: () => { E.multi = !E.multi; if (!E.multi) E.sel.clear(); bars(); paint(); }, edit: () => editItem(s[0]), swap: () => { swap(s[0], s[1]); commit(); }, align: alignSheet, link: () => linkUp(s), copy: () => dup(s), lock: () => { const l = !s.every(i => i.lock); s.forEach(i => { i.lock = l; }); commit(); toast(l ? tr("kilitlendi_yanlislikla_kaymaz") : tr("kilit_acildi")); }, del: () => remove(s), tobench: () => toBench(s[0]) })[a]();
@@ -324,6 +330,91 @@
   function linkSheet(l) {
     const get = () => E.doc.links.find(x => x.id === l.id), s = sheet(tr("oyuncu_bagli", l.ids.length), `<h4>${tr("birlikte_hareket")}</h4>${seg('mv', [[1, tr("birlikte")], [0, tr("ayri_ayri")]], l.move)}<p class="note">${l.move ? tr("birini_surukleyince_hepsi_birlikte_kayar") : tr("oyuncular_ayri_ayri_oynar_aradaki_cizgi")}</p>${l.ids.length > 2 ? `<h4>${tr("cizgi")}</h4>${seg('lp', [[0, tr("hat_ucu_acik")], [1, tr("kapali_sekil")]], l.loop)}` : ''}<button type="button" class="mi d" data-un>${ic('del')}<span>${tr("bagi_coz")}</span></button>`);
     on(s, 'mv', v => { get().move = +v; commit(); linkSheet(get()); }); on(s, 'lp', v => { get().loop = +v; commit(); linkSheet(get()); }); $('[data-un]', s).onclick = () => { E.doc.links = E.doc.links.filter(x => x.id !== l.id); closeSheet(); commit(); toast(tr("bag_cozuldu")); };
+  }
+  // ---------- Komutlar ----------
+  /* Komut, açık karedeki yerlerden başlar ve sonraki adımda oynar. Oyuncuya dokun + komut seç + hedef; kısa yolu oyuncudan sürüklemek. */
+  const players = t => E.doc.items.filter(i => i.t === 'p' && (!t || i.team === t)), nameOf = i => [i.no, i.name].filter(x => x !== null && x !== undefined && x !== '').join(' ');
+  function cmdBar() {
+    const sb = $('.sb'), s = selItems(), it = s.length === 1 && s[0].t === 'p' ? s[0] : null, f = E.doc.fi || 0, b = (k, i, t, c = '') => `<button type="button" data-s="${k}" class="${c}">${ic(i)}${t}</button>`; steps(); let h = '';
+    if (E.ask) { const K = T.ORDERS[E.ask.k], t = { any: 'km_kime', opp: 'km_kime_rakip', spot: 'km_nereye', goal: 'km_kaleye_sor' }[K.tg]; h = `<p class="w">${tr(t, K.label)}</p>${K.tg === 'goal' && T.goalFor(E.doc, it ? it.team : 'a') ? b('c:goal', 'shoot', tr("km_kaleye"), 'on') : ''}${b('c:no', 'close', tr("vazgec"), 'st')}`; }
+    else if (it) { const o = T.orderAt(E.doc, f + 1, it.id), has = T.ballOf(E.doc, it.id, f), l = Object.entries(T.ORDERS), one = ([k, K]) => b('o:' + k, IC[k] ? k : 'run', K.label, o && o.k === k ? 'on' : ''), ks = l.filter(([k, K]) => K.ball), rs = l.filter(([k, K]) => !K.ball && (k !== 'save' || it.gk)); h = (o ? b('c:del', 'del', tr("km_kaldir"), 'd') + b('c:note', 'note', tr("km_not")) : '') + (has ? [...ks, ...rs] : [...rs, ...ks]).map(one).join(''); }
+    else h = b('c:team', 'team', tr("km_takim")) + b('c:plays', 'book', tr("km_hazir")) + b('c:list', 'list', tr("km_liste")) + `<p class="w">${tr("km_oyuncu_sec")}</p>`;
+    const key = (it ? it.id : '') + !!E.ask, x = sb.dataset.key === key ? sb.scrollLeft : 0; sb.innerHTML = h; sb.dataset.key = key; sb.scrollLeft = x;
+  }
+  /** Adım çubuğu: sahanın üstünde durur. */
+  function steps() {
+    let o = $('.cv .stp'); if (E.tool !== 'cmd') { if (o) o.remove(); return; } const n = frames(), f = E.play ? Math.min(Math.floor(E.play.t), n - 2) : E.doc.fi || 0, on = E.play && E.play.on, b = (k, i, t, dis) => `<button type="button" data-s="${k}" aria-label="${t}" ${dis ? 'disabled' : ''}>${ic(i)}</button>`;
+    if (!o) { o = document.createElement('div'); o.className = 'stp'; $('.cv').append(o); onTap(o, '[data-s]', x => subAct(x.dataset.s)); }
+    o.innerHTML = b('fprev', 'prev', tr("km_adim_geri"), !f) + `<b>${f && f === n - 1 ? tr("km_adim_yeni") : tr("km_adim", f + 1, Math.max(n - 1, 1))}</b>` + b('fnext', 'next', tr("km_adim_ileri"), f >= n - 1) + b('play', on ? 'pause' : 'play', on ? tr("durdur") : tr("km_adim_oynat"), n < 2);
+  }
+  /** Komutu yazar; oyuncunun notu korunur. */
+  function putOrder(o) {
+    E.ask = null; const f = E.doc.fi || 0, old = T.orderAt(E.doc, f + 1, o.id), K = T.ORDERS[o.k]; if (K.ball && !hasBall(o)) return; if (old && old.n) o.n = old.n;
+    if (!T.giveOrders(E.doc, [o])) { bars(); return toast(tr("en_cok_kare_olur", T.MAX_FRAMES)); } commit(); bars(); paint();
+  }
+  /** Top bu oyuncuda mı? Tahtada top yoksa ayağına konur; başkasındaysa sorulur. */
+  function hasBall(o) {
+    const f = E.doc.fi || 0; if (T.ballOf(E.doc, o.id, f)) return true; if (!E.doc.items.some(i => i.t === 'e' && i.k === 'ball')) { T.giveBall(E.doc, o.id, f); return true; }
+    const it = E.doc.items.find(i => i.id === o.id); bars(); paint(); toast(tr("km_top_yok", nameOf(it)), tr("km_top_ona"), () => { if (!E) return; T.giveBall(E.doc, o.id, f); commit(); o.k && (o.to || o.tg) ? putOrder(o) : askOrder(o.k); }); return false;
+  }
+  function askOrder(k) {
+    const it = selItems()[0]; if (!it) return; stop(); const K = T.ORDERS[k], f = E.doc.fi || 0, cur = T.orderAt(E.doc, f + 1, it.id), same = cur && T.ORDERS[cur.k], o = { id: it.id, k }; if (K.ball && !hasBall(o)) return;
+    if (!K.tg) return putOrder(o); if (K.tg === 'opp' && !players(it.team === 'a' ? 'b' : 'a').length) return toast(tr("km_rakip_yok"));
+    if (cur && cur.k !== k && same.tg === K.tg && !!same.ball === !!K.ball) return putOrder({ ...cur, k }); // aynı hedefe başka komut: yeniden sormaya gerek yok
+    if (cur && k === 'dribble' && ['run', 'sprint'].includes(cur.k)) return putOrder({ ...cur, k }); E.ask = { k, id: it.id }; bars(); paint();
+  }
+  function aimAt(p) {
+    const { k, id } = E.ask, K = T.ORDERS[k], me = E.doc.items.find(i => i.id === id), x = pickAt(p, 'p'), to = inField(T.fromV(E.view, ...p)); if (!me) { E.ask = null; return bars(); }
+    if (K.tg === 'opp') return x && x.team !== me.team ? putOrder({ id, k, tg: x.id }) : toast(tr("km_kime_rakip", K.label)); if (K.tg === 'any' && x && x.id !== id) return putOrder({ id, k, tg: x.id }); putOrder({ id, k, to });
+  }
+  const inField = q => { const [x, y, w, h] = T.area(E.doc), m = h * .035; return [T.round(T.clamp(q[0], x - m, x + w + m)), T.round(T.clamp(q[1], y - m, y + h + m))]; };
+  /** Oyuncudan sürükleyince: top ondaysa arkadaşa pas, kaleye şut, boşluğa top sürme; değilse rakibe pres, boşluğa koşu. */
+  function quick(G) {
+    const it = G.it, x = pickAt(G.p, 'p'), to = inField(T.fromV(E.view, ...G.p)), o = { id: it.id }, g = T.goalFor(E.doc, it.team, [it.x, it.y]); if (T.ballOf(E.doc, it.id, E.doc.fi || 0)) { if (x && x !== it && x.team === it.team) return { ...o, k: 'pass', tg: x.id }; if (g && Math.abs(to[0] - g.p[0]) < 3 && Math.abs(to[1] - g.p[1]) < g.w * 1.4) return { ...o, k: 'shoot', to: [T.round(g.p[0] + g.out * .8), T.round(T.clamp(to[1], g.p[1] - g.w * .8, g.p[1] + g.w * .8))] }; return { ...o, k: 'dribble', to }; }
+    return x && x !== it && x.team !== it.team ? { ...o, k: 'press', tg: x.id } : { ...o, k: 'run', to };
+  }
+  function cmdAct(a) {
+    const it = selItems()[0], f = E.doc.fi || 0; if (a === 'no') { E.ask = null; bars(); return paint(); } if (a === 'goal') return putOrder({ id: E.ask.id, k: E.ask.k }); if (a === 'team') return teamSheetCmd(); if (a === 'list') return orderList(); if (a === 'plays') return playsSheet(E.rec.folder || null, r => swapTo(r));
+    if (a === 'del') { T.cancelOrder(E.doc, f + 1, it.id); commit(); return toast(tr("km_hepsi_silindi")); } if (a === 'note') { const o = T.orderAt(E.doc, f + 1, it.id); ask(tr("km_not_ekle"), tr("km_not_ornek"), o.n || '', v => { const x = T.orderAt(E.doc, f + 1, it.id); if (!x) return; if (v) x.n = v; else delete x.n; commit(); }, { max: 60, empty: true }); }
+  }
+  const TC = { up: 'up', down: 'down', left: 'back', right: 'open', narrow: 'align', wide: 'swap', press: 'press', mark: 'mark', home: 'restore' };
+  function teamSheetCmd() {
+    stop(); const s = sheet(tr("km_takim"), `${seg('t', [['a', TEAM.a], ['b', TEAM.b]], F.team)}<div class="kg">${Object.entries(T.TEAMS).map(([k, t]) => `<button type="button" data-tc="${k}">${ic(TC[k])}${t}</button>`).join('')}</div>`); on(s, 't', v => { F.team = v; teamSheetCmd(); });
+    on(s, 'tc', k => { const l = T.teamOrders(E.doc, F.team, k); closeSheet(); if (l === null) return toast(tr("km_pres_top")); if (!l.length) return toast(players(F.team).length ? tr("km_rakip_yok") : tr("km_takim_yok")); if (!T.giveOrders(E.doc, l)) return toast(tr("en_cok_kare_olur", T.MAX_FRAMES)); E.sel.clear(); commit(); toast(tr("km_takima_verildi", T.TEAMS[k], l.length)); });
+  }
+  function orderList() {
+    const l = (E.doc.frames || []).map((f, k) => [k, f.c || []]).filter(x => x[1].length), s = sheet(tr("km_liste"), l.length ? `<p class="note">${tr("km_liste_notu")}</p>${l.map(([k, c]) => `<h4>${tr("km_adim", k, frames() - 1)}</h4>${c.map(o => `<div class="pl"><button type="button" class="n" data-og="${k}:${o.id}"><b>${esc(T.orderText(E.doc, o))}</b></button>${E.ro ? '' : `<button type="button" class="ib" data-od="${k}:${o.id}" aria-label="${tr("km_kaldir")}">${ic('del')}</button>`}</div>`).join('')}`).join('')}` : `<p class="note">${tr("km_liste_bos")}</p>`), at = v => { const i = v.indexOf(':'); return [+v.slice(0, i), v.slice(i + 1)]; };
+    on(s, 'od', v => { const [k, id] = at(v); T.cancelOrder(E.doc, k, id); commit(); orderList(); }); on(s, 'og', v => { const [k, id] = at(v); closeSheet(); goFrame(k - 1); E.sel = new Set([id]); bars(); paint(); });
+  }
+  /** Hazır idman ve maç hareketleri; seçilen, yeni tahta olarak açılır. */
+  function playsSheet(folder, done) {
+    const s = sheet(tr("hz_ac"), `<p class="note">${tr("hz_notu")}</p>${[['idman', tr("hz_idman")], ['mac', tr("hz_mac")]].map(([c, t]) => `<h4>${t}</h4>${T.PLAYS.filter(p => p.cat === c).map(p => `<button type="button" class="mi" data-hp="${p.k}"><canvas class="mt"></canvas><span>${esc(p.name)}<br><small>${esc(p.sub)}</small></span></button>`).join('')}`).join('')}`);
+    $$('[data-hp]', s).forEach(b => { const p = T.PLAYS.find(x => x.k === b.dataset.hp); thumb($('canvas', b), p.make()); b.onclick = async () => { closeSheet(); try { done(await ST.create({ name: p.name, folder, data: p.make() })); } catch (e) { fail(e); } }; });
+  }
+  /** Açık tahtadan başka tahtaya geçer. */
+  function swapTo(r) { const e = E; stop(); finishPoly(true); e.chain.then(() => { if (E !== e) return; E.ro_.disconnect(); leave3(); openEditor(r); setTool('cmd'); }); }
+
+  // ---------- 3D'de çalışma ----------
+  /* 3D sahne düz tahtanın altındaki ayrı bir tuvaldedir; üstteki saydam tuval dokunmayı alır, seçimi ve tutamaçları çizer. Bütün araçlar aynı kalır. */
+  function pickAt(p, only) {
+    if (!E.d3) return T.hit(E.g, E.doc, E.view, p, only); const x = only === 's' ? null : E.d3.pick(p, only); if (x || only === 'p') return x; const m = E.d3.pick(p); if (only === 's' && m && m.t === 'e') return m; return T.hit(E.g, { ...E.doc, items: E.doc.items.filter(i => i.t === 's') }, E.view, p);
+  }
+  const eyeId = () => { const s = selItems(); return s.length === 1 && s[0].t === 'p' ? s[0].id : null; };
+  function over3() {
+    if (!E || !E.d3) return; const g = E.g, w = E.view = E.d3.lens(), d = E.play ? E.play.pl.doc : E.doc; g.setTransform(E.k, 0, 0, E.k, 0, 0); g.clearRect(0, 0, E.W, E.H); if (E.play) return; if (E.tool === 'anim') trails(g, d, w);
+    if (E.G && E.G.dirty) { const s = E.G.it && E.G.it.t === 's' ? [E.G.it] : selItems().filter(i => i.t === 's'); for (const i of s) T.drawShape(g, d, i, w); } over(g, d, w);
+  }
+  async function enter3() {
+    if (!E || E.d3 || E.wait3) return; if (E.doc.pitch.type === 'photo') return toast(tr("u3_foto")); const e = E; e.wait3 = true; tools3(); let K; try { K = await SH.load3(); } catch (_) { if (E === e) { e.wait3 = false; tools3(); toast(tr("3d_gorunumu_ilk_kez_acmak_icin")); } return; } e.wait3 = false; if (E !== e) return;
+    const c = document.createElement('canvas'); c.className = 'c3'; e.cv.before(c);
+    try { const api = K.create(c, { edit: true, players: photo, after: over3, onLost: () => { if (E !== e) return; leave3(); tools3(); toast(tr("telefonun_bellegi_yetmedigi_icin_duz_gorunum")); } }); e.d3 = api; e.c3 = c; api.size(e.W, e.H); api.set(E.play ? E.play.pl.doc : e.doc); e.v3 = e.W > e.H ? 'side' : 'goal'; api.view(e.v3); $('.ed').classList.add('is3'); pen.d3 = 1; savePen(); hint('d3', tr("u3_ipucu")); }
+    catch (_) { if (e.d3) leave3(); else c.remove(); toast(tr("bu_cihaz_3d_gorunumu_desteklemiyor")); } cam(); tools3(); paint();
+  }
+  /** 3D'yi kapatır; tahta düz görünümde kaldığı yerden sürer. */
+  function leave3() { if (!E || !E.d3) return; const a = E.d3; E.d3 = null; a.dispose(); E.c3.remove(); const r = $('.ed'); if (r) r.classList.remove('is3'); E.view = T.makeView(E.doc, E.W, E.H, E.cam); }
+  function tools3() {
+    if (!E) return; let o = $('.cv .t3'); if (E.doc.pitch.type === 'photo') { if (o) o.remove(); return; } if (!o) { o = document.createElement('div'); o.className = 't3'; $('.cv').append(o); onTap(o, '[data-v]', b => { const v = b.dataset.v; if (v === 'on') { if (E.d3) { leave3(); pen.d3 = 0; savePen(); cam(); tools3(); paint(); } else enter3(); return; } if (E.d3 && E.d3.view(v, true, eyeId())) { E.v3 = v; tools3(); } }); }
+    o.innerHTML = `<button type="button" class="t0 ${E.d3 ? 'on' : ''}" data-v="on" aria-pressed="${!!E.d3}" aria-label="${E.d3 ? tr("u3_kapat") : tr("u3_ac")}" ${E.wait3 ? 'disabled' : ''}>${ic('cube')}${E.wait3 ? tr("u3_aciliyor") : tr("3d")}</button>${E.d3 ? `<div>${Object.entries(window.btt3d.VIEWS).map(([k, v]) => `<button type="button" data-v="${k}" class="${E.v3 === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>` : ''}`;
   }
   // ---------- Öğe işlemleri ----------
   function remove(s) { const d = s.filter(i => !i.lock); if (!d.length) return toast(tr("kilitli_oge_silinmez_once_kilidini_ac")); const x = new Set(d.map(i => i.id)); E.doc.items = E.doc.items.filter(i => !x.has(i.id)); E.sel.clear(); commit(); }
@@ -348,16 +439,17 @@
     c.onpointermove = e => { if (!E || !E.ptr.has(e.pointerId)) return; E.ptr.set(e.pointerId, pos(e)); if (E.G && E.G.type === 'pinch') return pinchMove(); if (E.G && E.ptr.size === 1) { const l = e.getCoalescedEvents && E.G.type === 'free' ? e.getCoalescedEvents() : null; if (l && l.length > 1) l.forEach(x => moveTo(pos(x))); else moveTo(pos(e)); } };
     c.onpointerup = e => { if (!E || !E.ptr.has(e.pointerId)) return; E.ptr.delete(e.pointerId); if (E.G && E.G.type === 'pinch') { if (!E.ptr.size) E.G = null; return; } if (E.G) end(pos(e)); };
     c.onpointercancel = e => { if (!E) return; E.ptr.delete(e.pointerId); if (E.G && E.G.type !== 'pinch') cancel(); if (!E.ptr.size) E.G = null; };
-    c.onwheel = e => { e.preventDefault(); zoomAt(pos(e), E.cam.z * Math.exp(-e.deltaY * .0015)); };
+    c.onwheel = e => { e.preventDefault(); if (E.d3) return E.d3.pinch(Math.exp(e.deltaY * .001), 0, 0); zoomAt(pos(e), E.cam.z * Math.exp(-e.deltaY * .0015)); };
   }
   function cancel() { clearTimeout(E.G.lp); if (E.G.dirty) { const ids = E.sel; revert(); E.sel = ids; } E.G = null; paint(); }
   function pinch() { if (E.G) cancel(); const [a, b] = [...E.ptr.values()]; E.G = { type: 'pinch', d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z: E.cam.z }; }
   function zoomAt(p, z, from) { // p noktasının altındaki saha yeri sabit kalır.
     const c = E.cam, k = T.clamp(z, 1, 5), f = from || p, r = k / c.z; c.x = p[0] - E.W / 2 - (f[0] - E.W / 2 - c.x) * r; c.y = p[1] - E.H / 2 - (f[1] - E.H / 2 - c.y) * r; c.z = k; cam(); paint();
   }
-  function pinchMove() { if (E.ptr.size < 2) return; const [a, b] = [...E.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], G = E.G; zoomAt(m, E.cam.z * d / G.d, G.m); G.d = d || 1; G.m = m; }
+  function pinchMove() { if (E.ptr.size < 2) return; const [a, b] = [...E.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], G = E.G; if (E.d3) E.d3.pinch(G.d / (d || 1), m[0] - G.m[0], m[1] - G.m[1]); else zoomAt(m, E.cam.z * d / G.d, G.m); G.d = d || 1; G.m = m; }
 
   function begin(p) {
+    if (E.d3 && (E.play || E.ro)) { E.G = { p0: p, p, moved: false, type: 'orbit' }; return; } // 3D'de oynarken de saha döndürülür
     if (E.play) { const k = Math.round(E.play.t); goFrame(k); E.G = { p0: p, p, moved: false, type: E.ro ? 'pan' : 'none' }; return; }
     const w = E.view, G = E.G = { p0: p, p, moved: false, type: 'none' }, wp = T.fromV(w, ...p);
     if (E.ro) { G.type = 'pan'; return; }
@@ -366,8 +458,9 @@
       const q = wp.map(T.round); G.type = pen.k === 'free' ? 'free' : 'shape'; G.it = { id: T.iid(), t: 's', k: pen.k, p: pen.k === 'free' ? [q] : [q, q], color: pen.color, w: pen.w, ...(['circle', 'rect'].includes(pen.k) ? { fill: pen.fill } : {}) }; return;
     }
     if (E.tool === 'erase') { G.type = 'erase'; eraseAt(p); return; }
+    if (E.tool === 'cmd') { const it = pickAt(p, 'p'); G.it = it; G.w0 = wp; G.type = it && !E.ask ? 'order' : 'empty'; if (it && !E.ask) G.lp = setTimeout(() => { if (E && E.G === G && !G.moved) { E.G = null; if (navigator.vibrate) navigator.vibrate(12); longPress(it, wp); } }, 480); return; }
     let h = null, hd = 24; for (const x of handles()) { const d = Math.hypot(x.v[0] - p[0], x.v[1] - p[1]); if (d < hd) { hd = d; h = x; } }
-    const it = T.hit(E.g, E.doc, w, p);
+    const it = pickAt(p);
     // Tutamaç başka oyuncunun üstüne denk gelirse yakın olan kazanır.
     if (h && !(it && it.t === 'p' && it !== h.it && Math.hypot(...T.toV(w, it.x, it.y).map((v, i) => v - p[i])) < hd)) { G.type = 'handle'; G.h = h; return; }
     G.it = it; G.w0 = wp; G.type = it ? 'item' : E.tool === 'equip' ? 'place' : 'empty'; G.lp = setTimeout(() => { if (E && E.G === G && !G.moved) { E.G = null; if (navigator.vibrate) navigator.vibrate(12); longPress(it, wp); } }, 480);
@@ -375,14 +468,15 @@
   function moveTo(p) {
     const G = E.G, w = E.view; if (!G.moved) { if (Math.hypot(p[0] - G.p0[0], p[1] - G.p0[1]) < (G.type === 'free' ? 3 : 7)) return; G.moved = true; clearTimeout(G.lp); start(G); }
     const prev = G.p, q = T.fromV(w, ...p); G.p = p;
-    if (G.type === 'pan') { E.cam.x += p[0] - prev[0]; E.cam.y += p[1] - prev[1]; cam(); }
+    if (G.type === 'orbit') E.d3 && E.d3.orbit(p[0] - prev[0], p[1] - prev[1]);
+    else if (G.type === 'pan') { E.cam.x += p[0] - prev[0]; E.cam.y += p[1] - prev[1]; cam(); }
     else if (G.type === 'free') { const l = G.it.p[G.it.p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) * w.s > 2) G.it.p.push(q.map(T.round)); }
     else if (G.type === 'shape') G.it.p[1] = q.map(T.round);
     else if (G.type === 'erase') { const n = Math.ceil(Math.hypot(p[0] - prev[0], p[1] - prev[1]) / 8); for (let i = 1; i <= n; i++) eraseAt([prev[0] + (p[0] - prev[0]) * i / n, prev[1] + (p[1] - prev[1]) * i / n]); }
     else if (G.type === 'drag') { const [dx, dy] = T.clampMove(E.doc, G.its0, q[0] - G.w0[0], q[1] - G.w0[1]); G.its.forEach((it, i) => { const o = T.clone(G.its0[i]); T.move(o, dx, dy); Object.assign(it, o); }); }
     else if (G.type === 'handle') {
       const h = G.h, it = E.doc.items.find(i => i.id === h.it.id); G.dirty = true;
-      if (h.k === 'rot' && it.t === 'e' && T.EQUIP[it.k].up) { const c = T.toV(w, it.x, it.y); it.dir = Math.round((Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI + 90) / 5) * 5; }
+      if (h.k === 'rot' && it.t === 'e' && T.EQUIP[it.k].up && !w.d3) { const c = T.toV(w, it.x, it.y); it.dir = Math.round((Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI + 90) / 5) * 5; }
       else if (h.k === 'scale') { const c = T.toV(w, it.x, it.y), d = Math.hypot(p[0] - c[0], p[1] - c[1]); if (!G.d0) { G.d0 = Math.hypot(G.p0[0] - c[0], G.p0[1] - c[1]) || 1; G.s0 = it.sc || 1; } it.sc = Math.round(T.clamp(G.s0 * d / G.d0, .5, 4) * 20) / 20; }
       else if (h.k === 'bend') bend(it, Math.hypot(...T.toV(w, ...mid2(it)).map((v, i) => v - p[i])) < 10 ? null : q.map(T.round));
       else if (h.k === 'rot') { let a = Math.round(Math.atan2(q[1] - it.y, q[0] - it.x) * 180 / Math.PI / 5) * 5; it.dir = a; }
@@ -394,7 +488,7 @@
   const mid2 = it => { const a = it.tr[E.doc.fi - 1]; return [(a[0] + it.x) / 2, (a[1] + it.y) / 2]; };
   /** Yolu büker; ayağında top olan oyuncunun topu da aynı yoldan gider. */
   function bend(it, m) {
-    const k = E.doc.fi, put = (i, q) => { i.tr[k] = [...i.tr[k].slice(0, 3), ...(q || [])]; }, c = mid2(it), R = T.radius(E.doc) * 2.6; put(it, m);
+    const k = E.doc.fi, put = (i, q) => { i.tr[k] = [...i.tr[k].slice(0, 3), ...(q || [])]; }, c = mid2(it), R = T.radius(E.doc) * 2.6, o = T.orderAt(E.doc, k, it.id); put(it, m); if (o) { if (m) o.m = m; else delete o.m; }
     if (it.t === 'p') for (const b of E.doc.items) if (b.t === 'e' && b.tr && Math.hypot(b.x - it.x, b.y - it.y) < R && Math.hypot(b.tr[k - 1][0] - it.tr[k - 1][0], b.tr[k - 1][1] - it.tr[k - 1][1]) < R && T.trail(E.doc, b)) { const o = mid2(b); put(b, m && [T.round(m[0] - c[0] + o[0]), T.round(m[1] - c[1] + o[1])]); }
   }
   function placeEquip(q) { const k = pen.ek, crop = T.area(E.doc), it = { id: T.iid(), t: 'e', k, x: T.round(q[0]), y: T.round(q[1]), dir: ['goal', 'mini'].includes(k) && q[0] > crop[0] + crop[2] / 2 ? 180 : 0, sc: 1, color: eqColor(k) }; const d = T.clampMove(E.doc, [it], 0, 0); T.move(it, d[0], d[1]); E.doc.items.push(it); commit(); }
@@ -405,12 +499,14 @@
       if (G.it.lock) { G.type = 'none'; toast(tr("kilitli_acmak_icin_uzun_bas")); return; }
       if (!E.sel.has(G.it.id)) { if (!E.multi) E.sel.clear(); E.sel.add(G.it.id); bars(); }
       G.type = 'drag'; G.dirty = true; G.its = T.movers(E.doc, selItems()).filter(i => !i.lock); G.its0 = T.clone(G.its);
-    } else if (G.type === 'empty') G.type = 'marquee';
+    } else if (G.type === 'empty') G.type = E.d3 ? 'orbit' : E.tool === 'cmd' ? 'none' : 'marquee';
   }
   function end(p) {
     const G = E.G, w = E.view; clearTimeout(G.lp); E.G = null;
     if (G.type === 'item') { if (E.multi) E.sel.has(G.it.id) ? E.sel.delete(G.it.id) : E.sel.add(G.it.id); else E.sel = new Set([G.it.id]); if (E.tool === 'equip') E.tool = 'sel'; bars(); }
     else if (G.type === 'place' && !G.moved) placeEquip(T.fromV(w, ...p));
+    else if (G.type === 'order') { if (G.moved) { E.sel = new Set([G.it.id]); putOrder(quick(G)); } else { E.sel = E.sel.has(G.it.id) ? new Set() : new Set([G.it.id]); bars(); } }
+    else if (G.type === 'empty' && E.ask) aimAt(p);
     else if (G.type === 'empty') { if (!E.multi) E.sel.clear(); bars(); }
     else if (G.type === 'marquee') { const a = G.p0, b = G.p, x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]); if (!E.multi) E.sel.clear(); for (const it of E.doc.items) if (!it.lock && T.visible(E.doc, it)) { const c = T.toV(w, ...T.center(it)); if (c[0] >= x0 && c[0] <= x1 && c[1] >= y0 && c[1] <= y1) E.sel.add(it.id); } bars(); }
     else if (G.type === 'tap') { const q = T.fromV(w, ...p).map(T.round); pen.k === 'text' ? textAt(q) : polyTap(p, q); }
@@ -425,13 +521,13 @@
     if (!T.ARROW.includes(it.k) || it.k === 'line') return; const R = T.radius(E.doc), near = q => E.doc.items.filter(i => i.t === 'p').map(i => [Math.hypot(i.x - q[0], i.y - q[1]), i]).filter(x => x[0] < R * 1.5).sort((a, b) => a[0] - b[0])[0];
     const a = near(it.p[0]), b = near(it.p[1]); if (a) it.p[0] = [a[1].x, a[1].y]; if (b && (!a || a[1] !== b[1])) { const dx = b[1].x - it.p[0][0], dy = b[1].y - it.p[0][1], l = Math.hypot(dx, dy); if (l > R * 2.4) it.p[1] = [T.round(b[1].x - dx / l * R * 1.3), T.round(b[1].y - dy / l * R * 1.3)]; }
   }
-  function eraseAt(p) { const it = T.hit(E.g, E.doc, E.view, p, 's'); if (it && !it.lock) { E.doc.items = E.doc.items.filter(i => i !== it); E.G.dirty = true; paint(); } }
+  function eraseAt(p) { const it = pickAt(p, 's'); if (it && !it.lock) { E.doc.items = E.doc.items.filter(i => i !== it); E.G.dirty = true; paint(); } }
   function polyTap(p, q) { if (!E.poly) E.poly = { id: T.iid(), t: 's', k: 'poly', p: [], color: pen.color, w: pen.w, fill: 1 }; else if (E.poly.p.length > 2) { const f = T.toV(E.view, ...E.poly.p[0]); if (Math.hypot(f[0] - p[0], f[1] - p[1]) < 24) return finishPoly(); } E.poly.p.push(q); bars(); paint(); }
   const textAt = q => ask(tr("yazi_ekle"), tr("yazi"), '', v => { E.doc.items.push({ id: T.iid(), t: 's', k: 'text', p: [q], text: v, color: pen.color, size: pen.size }); commit(); }, { area: true, max: 200, btn: tr("ekle") });
   function longPress(it, wp) {
     if (it) {
       if (!E.sel.has(it.id)) { E.sel = new Set([it.id]); bars(); paint(); } const s = selItems(), one = s.length === 1, p = one && it.t === 'p';
-      return menu(p ? (it.name || tr("oyuncu_3", it.no ?? '')) : one ? (it.t === 'e' ? T.EQUIP[it.k].label : T.DRAW[it.k]) : tr("oge", s.length), [p && ['edit', tr("duzenle_2"), () => editItem(it)], p && it.team === 'a' && ['squad', tr("kadrodan_oyuncu_ata"), () => pickSheet(it)], p && ['bench', tr("yedege_al"), () => toBench(it)], one && it.k === 'text' && ['edit', tr("yaziyi_degistir"), () => editItem(it)], s.some(i => i.t === 'p') && ['vest', tr("yelek_rengi"), () => vestSheet(s)], s.some(i => i.t === 's' || (i.t === 'e' && i.k !== 'ball')) && ['draw', tr("renk_ve_kalinlik"), styleSheet],
+      return menu(p ? (it.name || tr("oyuncu_3", it.no ?? '')) : one ? (it.t === 'e' ? T.EQUIP[it.k].label : T.DRAW[it.k]) : tr("oge", s.length), [p && ['edit', tr("duzenle_2"), () => editItem(it)], p && E.tool !== 'cmd' && ['cmd', tr("km"), () => setTool('cmd')], p && it.team === 'a' && ['squad', tr("kadrodan_oyuncu_ata"), () => pickSheet(it)], p && ['bench', tr("yedege_al"), () => toBench(it)], one && it.k === 'text' && ['edit', tr("yaziyi_degistir"), () => editItem(it)], s.some(i => i.t === 'p') && ['vest', tr("yelek_rengi"), () => vestSheet(s)], s.some(i => i.t === 's' || (i.t === 'e' && i.k !== 'ball')) && ['draw', tr("renk_ve_kalinlik"), styleSheet],
         frames() > 1 && s.every(i => i.t === 's') && (it.fr === undefined ? ['anim', tr("yalniz_karede_goster", E.doc.fi + 1), () => { s.forEach(i => { i.fr = E.doc.fi; }); commit(); }] : ['anim', tr("butun_karelerde_goster"), () => { s.forEach(i => { delete i.fr; }); commit(); }]), one && it.tr && E.doc.fi > 0 && it.tr[E.doc.fi].length > 3 && ['line', tr("yolu_duzelt"), () => { bend(it, null); commit(); }], s.some(i => i.t === 'p') && ['link', one && !T.linkOf(E.doc, it.id) ? tr("baska_oyuncuya_bagla") : s.every(i => T.linkOf(E.doc, i.id)) ? tr("bag_ayarlari") : tr("birbirine_bagla"), () => linkUp(s)], !one && ['align', tr("hizala_ve_diz"), alignSheet], ['copy', tr("kopyala"), () => dup(s)], ['lock', it.lock ? tr("kilidi_ac") : tr("kilitle"), () => { const l = !it.lock; s.forEach(i => { i.lock = l; }); commit(); }], one && ['multi', tr("coklu_secime_basla"), () => { E.multi = true; bars(); }], ['del', tr("sil"), () => remove(s), true]]);
     }
     menu(tr("bos_alan"), [['plus', tr("buraya_bizim_oyuncu"), () => addPlayer('a', wp)], ['plus', tr("buraya_rakip_oyuncu"), () => addPlayer('b', wp)], ['text', tr("buraya_yazi"), () => textAt(wp.map(T.round))], clip && ['paste', tr("yapistir"), () => { const c = clip.map(T.center), m = [0, 1].map(k => c.reduce((s, q) => s + q[k], 0) / c.length); add(clip, [wp[0] - m[0], wp[1] - m[1]]); }], ['multi', tr("coklu_secime_basla"), () => { E.multi = true; bars(); }], ['all', tr("hepsini_sec"), selectAll]]);
@@ -446,7 +542,7 @@
     b.onclick = () => { if (b._drag) return; menu(me.name || tr("yedek_2"), [['open', tr("sahaya_al"), () => { E.doc.bench[t].splice(+i, 1); T.placePlayer(E.doc, t, me); commit(); }], ['swap', tr("biriyle_degistir"), () => { const s = field(t).filter(x => !x.lock); if (!s.length) return toast(tr("sahada_oyuncu_yok")); menu(tr("kimin_yerine"), s.map(x => ['squad', `${x.no ?? ''} ${x.name || tr("adsiz")}`, () => benchSwap(t, me, x)])); }], ['del', tr("yedekten_cikar"), () => { E.doc.bench[t].splice(+i, 1); commit(); }, true]]); };
   }
   function benchSwap(t, me, x) { const k = E.doc.bench[t].indexOf(me), old = T.person(x); for (const f of ID) x[f] = me[f]; tidy(x); if (old.name) E.doc.bench[t][k] = old; else E.doc.bench[t].splice(k, 1); commit(); }
-  function fromBench(t, me, p) { const x = T.hit(E.g, E.doc, E.view, p, 'p'); if (x && x.team === t && !x.lock) return benchSwap(t, me, x); const q = T.fromV(E.view, ...p); E.doc.bench[t].splice(E.doc.bench[t].indexOf(me), 1); const it = { id: T.iid(), t: 'p', team: t, gk: false, x: T.round(q[0]), y: T.round(q[1]), dir: null, ...me }; const d = T.clampMove(E.doc, [it], 0, 0); T.move(it, d[0], d[1]); E.doc.items.push(it); commit(); }
+  function fromBench(t, me, p) { const x = pickAt(p, 'p'); if (x && x.team === t && !x.lock) return benchSwap(t, me, x); const q = T.fromV(E.view, ...p); E.doc.bench[t].splice(E.doc.bench[t].indexOf(me), 1); const it = { id: T.iid(), t: 'p', team: t, gk: false, x: T.round(q[0]), y: T.round(q[1]), dir: null, ...me }; const d = T.clampMove(E.doc, [it], 0, 0); T.move(it, d[0], d[1]); E.doc.items.push(it); commit(); }
 
   // ---------- Pencereler: stil, hizala, diziliş, kadro, saha ----------
   const swatches = (list, cur, name) => `<div class="cs">${list.map(c => `<button type="button" data-${name}="${c}" class="${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${tr("renk", c)}"></button>`).join('')}</div>`;
@@ -526,11 +622,11 @@
     $('[data-ok]', s).onclick = () => { const n = $('[data-no]', s).value.replace(/\D/g, ''), name = $('[data-n]', s).value.trim(); if (name !== it.name) { it.pid = null; it.photo = null; } if (n === '' || +n !== it.no) delete it.an; Object.assign(it, { no: n === '' ? null : +n, name, gk: $('[data-gk]', s).checked, team, dir }); if (n !== '' && !+n) T.giveNo(E.doc, team, it); closeSheet(); commit(); };
   }
   function pitchSheet() {
-    const d = E.doc, s = sheet(tr("saha_ve_gorunum"), `<div class="pt">${Object.entries(T.PITCH).filter(([k]) => k !== 'photo').map(([k, p]) => `<button type="button" data-p="${k}" class="${d.pitch.type === k ? 'on' : ''}"><canvas></canvas>${p.label}</button>`).join('')}</div><button type="button" class="mi" data-ph>${ic('img')}<span>${d.pitch.type === 'photo' ? tr("fotografi_degistir") : tr("fotograf_ustune_ciz")}</span></button>${d.pitch.type === 'photo' ? '' : `<h4>${tr("yon")}</h4>${seg('o', [['v', tr("dikey")], ['h', tr("yatay")]], d.pitch.orient)}`}<h4>${tr("saha_rengi")}</h4><div class="cx">${Object.entries(T.THEMES).map(([k, t]) => `<button type="button" class="ch ${d.pitch.theme === k ? 'on' : ''}" data-h="${k}"><i class="sw" style="background:${t.a}"></i>${t.label}</button>`).join('')}</div><h4>${tr("oyuncu_boyu")}</h4>${seg('z', [[.8, tr("kucuk")], [1, tr("orta")], [1.25, tr("buyuk")]], d.size)}\n      <label class="ck"><input type="checkbox" data-sh="names" ${d.show.names ? 'checked' : ''}> ${tr("isimleri_goster")}</label><label class="ck"><input type="checkbox" data-sh="dirs" ${d.show.dirs ? 'checked' : ''}> ${tr("vucut_yonunu_goster")}</label><label class="ck"><input type="checkbox" data-sh="photos" ${d.show.photos ? 'checked' : ''}> ${tr("oyuncu_fotograflarini_goster")}</label>\n      ${['a', 'b'].map(t => `<h4>${tr("forma_rengi_2", TEAM[t])}</h4>${swatches(T.TEAM_COLORS, d.teams[t].color, 'c' + t)}<h4>${tr("kaleci_rengi", TEAM[t])}</h4>${swatches([...T.TEAM_COLORS, '#7ED957'], d.teams[t].gk, 'g' + t)}`).join('')}`);
+    const d = E.doc, s = sheet(tr("saha_ve_gorunum"), `<div class="pt">${Object.entries(T.PITCH).filter(([k]) => k !== 'photo').map(([k, p]) => `<button type="button" data-p="${k}" class="${d.pitch.type === k ? 'on' : ''}"><canvas></canvas>${p.label}</button>`).join('')}</div><button type="button" class="mi" data-ph>${ic('img')}<span>${d.pitch.type === 'photo' ? tr("fotografi_degistir") : tr("fotograf_ustune_ciz")}</span></button>${d.pitch.type === 'photo' ? '' : `<h4>${tr("yon")}</h4>${seg('o', [['v', tr("dikey")], ['h', tr("yatay")]], d.pitch.orient)}`}<h4>${tr("saha_rengi")}</h4><div class="cx">${Object.entries(T.THEMES).map(([k, t]) => `<button type="button" class="ch ${d.pitch.theme === k ? 'on' : ''}" data-h="${k}"><i class="sw" style="background:${t.a}"></i>${t.label}</button>`).join('')}</div><h4>${tr("oyuncu_boyu")}</h4>${seg('z', [[.8, tr("kucuk")], [1, tr("orta")], [1.25, tr("buyuk")]], d.size)}\n      <label class="ck"><input type="checkbox" data-sh="names" ${d.show.names ? 'checked' : ''}> ${tr("isimleri_goster")}</label><label class="ck"><input type="checkbox" data-sh="dirs" ${d.show.dirs ? 'checked' : ''}> ${tr("vucut_yonunu_goster")}</label><label class="ck"><input type="checkbox" data-sh="cmds" ${d.show.cmds !== false ? 'checked' : ''}> ${tr("km_goster")}</label><label class="ck"><input type="checkbox" data-sh="photos" ${d.show.photos ? 'checked' : ''}> ${tr("oyuncu_fotograflarini_goster")}</label>\n      ${['a', 'b'].map(t => `<h4>${tr("forma_rengi_2", TEAM[t])}</h4>${swatches(T.TEAM_COLORS, d.teams[t].color, 'c' + t)}<h4>${tr("kaleci_rengi", TEAM[t])}</h4>${swatches([...T.TEAM_COLORS, '#7ED957'], d.teams[t].gk, 'g' + t)}`).join('')}`);
     $$('[data-p]', s).forEach(b => thumb($('canvas', b), T.newDoc({ type: b.dataset.p, orient: 'h' })));
     const re = () => { const y = $('.bd', s).scrollTop; commit(); pitchSheet(); $('.bd', sheetEl).scrollTop = y; };
     on(s, 'p', k => { const from = T.area(d), n = T.setPitch(d, k); E.cam = { z: 1, x: 0, y: 0 }; cam(); re(); if (n) { closeSheet(); toast(tr("oge_gorunen_alanin_disinda_kaldi", n), tr("sahaya_sigdir"), () => { T.fit(E.doc, from, T.area(E.doc)); commit(); }); } });
-    $('[data-ph]', s).onclick = () => OUT.pickPhoto(f => { if (!E) return; T.setPitch(E.doc, 'photo', f); E.cam = { z: 1, x: 0, y: 0 }; cam(); closeSheet(); commit(); toast(tr("fotograf_kondu_ciz_ile_ok_ve")); });
+    $('[data-ph]', s).onclick = () => OUT.pickPhoto(f => { if (!E) return; leave3(); T.setPitch(E.doc, 'photo', f); E.cam = { z: 1, x: 0, y: 0 }; cam(); closeSheet(); commit(); toast(tr("fotograf_kondu_ciz_ile_ok_ve")); });
     on(s, 'o', v => { d.pitch.orient = v; E.cam = { z: 1, x: 0, y: 0 }; cam(); re(); }); on(s, 'h', v => { d.pitch.theme = v; re(); }); on(s, 'z', v => { d.size = +v; re(); });
     $$('[data-sh]', s).forEach(c => c.onchange = () => { d.show[c.dataset.sh] = c.checked; commit(); }); for (const t of ['a', 'b']) { on(s, 'c' + t, v => { d.teams[t].color = v; re(); }); on(s, 'g' + t, v => { d.teams[t].gk = v; re(); }); }
   }

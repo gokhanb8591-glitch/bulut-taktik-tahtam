@@ -1,5 +1,6 @@
 /* Bulut Taktik Tahtam tarayıcı testi (dokunmatik, telefon ve tablet boyutu).
- * www klasörünü bir yerel sunucuyla aç, sonra: BTT_BASE=http://127.0.0.1:PORT node tests/ui.cjs [süzgeç] */
+ * www klasörünü bir yerel sunucuyla aç, sonra: BTT_BASE=http://127.0.0.1:PORT node tests/ui.cjs [süzgeç]
+ * Parça parça, aynı anda: BTT_DILIM=1/3 (sonra 2/3, 3/3). */
 const assert = require('assert'), { chromium } = require('playwright'), B = process.env.BTT_BASE, only = process.argv[2] || '';
 let br, fails = 0, n = 0;
 async function open(who = 'coach', vp = { width: 390, height: 780 }, cx) {
@@ -206,8 +207,33 @@ test('iz yok: ekranda ve dosyalarda eski kulübün adı, sitesi ve sunucu çağr
   (function walk(d) { for (const n of fs.readdirSync(d)) { const f = path.join(d, n); if (fs.statSync(f).isDirectory()) walk(f); else if (/\.(js|css|html|svg|json)$/.test(n)) assert(!bad.test(fs.readFileSync(f, 'utf8')), 'iz: ' + f); } })(root);
   assert.deepEqual(out, [], 'dışarıya istek'); return p;
 });
+/** 3D sahnede dünya noktası → ekran. */
+const see3 = p => p.evaluate(() => bttShow.load3().then(K => { const c = K.create; K.create = (...a) => window.API3 = c(...a); }));
+const at3 = (p, x, y) => p.evaluate(([x, y]) => { const r = document.querySelector('.cv').getBoundingClientRect(), v = API3.lens().to(x, y); return [v[0] + r.left, v[1] + r.top]; }, [x, y]);
+const cmds = d => (d.frames || []).flatMap((f, k) => (f.c || []).map(o => [k, o.k]));
+test('komut: oyuncuya pas ve koşu verilir, adım adım ilerler, oynar, listeden kalkar, geri alınır, takıma komut', async () => {
+  const p = await open(); await p.home(); await p.neu(); await p.go('[data-tool=cmd]'); let d = (await p.last()).data; const no = (n, t = 'a') => pl(d, t).find(i => i.no === n), a = no(10), b = no(7), r = no(9), tap = async i => p.point(await p.at(i.x, i.y));
+  await tap(a); await p.go('[data-s="o:pass"]'); if (await p.$('.toast button')) { await p.locator('.toast button').first().tap(); await p.waitForTimeout(150); } await tap(b); d = (await p.last()).data; assert.deepEqual(cmds(d), [[1, 'pass']]); assert.equal(d.frames[1].c[0].tg, b.id);
+  await p.drag(await p.at(r.x, r.y), await p.at(r.x + 6, r.y + 12)); d = (await p.last()).data; assert.deepEqual(cmds(d), [[1, 'pass'], [1, 'run']]); const k = no(9).tr; assert(Math.abs(k[1][0] - k[0][0] - 6) < 1.5 && Math.abs(k[1][1] - k[0][1] - 12) < 1.5, JSON.stringify(k));
+  await p.go('.stp [data-s=fnext]'); assert.equal(await p.textContent('.stp b'), 'Yeni adım'); await p.go('.stp [data-s=play]'); await p.waitForTimeout(600); assert(await p.$('.stp [aria-label="Durdur"]')); await p.waitForFunction(() => !document.querySelector('.stp [aria-label="Durdur"]'), null, { timeout: 15000 });
+  await p.go('.stp [data-s=fprev]'); await p.point(await p.at(52, 2)); await p.go('[data-s="c:list"]'); assert.equal(await p.locator('.sh .pl').count(), 2); await p.locator('.sh [data-od]').first().tap(); await p.waitForTimeout(200); assert.equal(cmds((await p.last()).data).length, 1);
+  await p.evaluate(() => bttBack()); await p.waitForTimeout(300); await p.go('[data-a=undo]'); assert.equal(cmds((await p.last()).data).length, 2); await p.go('[data-s="c:team"]'); await p.go('[data-tc=up]'); assert(cmds((await p.last()).data).length >= 9); return p;
+});
+test('hazır hareket: listeden açılır, komutları ve hoca notlarıyla gelir, yeniden açılınca aynı kalır', async () => {
+  const p = await open(); await p.home(); await p.go('.fab'); await p.go('[data-hz]'); assert.equal(await p.locator('[data-hp]').count(), 9); await p.go('[data-hp=korner]'); await p.waitForSelector('.stp'); const r = await p.last(); assert.equal(r.name, 'Korner: ön direk'); assert(cmds(r.data).length > 5); assert(r.data.meta.goal);
+  await p.go('[data-a=back]'); await p.waitForSelector('.cd'); await p.locator('.cd').first().tap(); await p.waitForSelector('.tl'); assert.deepEqual((await p.last()).data, r.data); return p;
+});
+test('3D içinde çalışma: sürükle, komut ver, çiz, malzeme koy, sil, geri al, döndür, düz tahtaya dön', async () => {
+  const p = await open(); await p.home(); await p.neu(); await see3(p); await p.go('[data-v=on]'); await p.waitForSelector('.ed.is3', { timeout: 30000 }); await p.waitForTimeout(600); let d = (await p.last()).data; const no = n => pl(d).find(i => i.no === n);
+  let a = no(9); const id = a.id, go = await at3(p, a.x + 5, a.y + 8); await p.drag(await at3(p, a.x, a.y), go); d = (await p.last()).data; a = no(9); assert.equal(a.id, id); const s = await at3(p, a.x, a.y); assert(Math.hypot(s[0] - go[0], s[1] - go[1]) < 14, 'sürüklenen oyuncu parmağın altında değil: ' + s + ' / ' + go);
+  await p.go('[data-a=undo]'); d = (await p.last()).data; await p.go('[data-tool=cmd]'); a = no(9); await p.drag(await at3(p, a.x, a.y), await at3(p, a.x + 4, a.y + 9)); d = (await p.last()).data; assert.deepEqual(cmds(d), [[1, 'run']]);
+  await p.go('[data-tool=draw]'); await p.go('[data-s="k:line"]'); await p.drag(await at3(p, 20, 20), await at3(p, 40, 45)); d = (await p.last()).data; const l = sh(d)[0]; assert(l && Math.hypot(l.p[0][0] - 20, l.p[0][1] - 20) < 1.5 && Math.hypot(l.p[1][0] - 40, l.p[1][1] - 45) < 1.5, JSON.stringify(l));
+  await p.go('[data-tool=equip]'); await p.go('[data-s="e:cone"]'); await p.point(await at3(p, 48, 60)); d = (await p.last()).data; const e = eq(d).find(i => i.k === 'cone'); assert(e && Math.hypot(e.x - 48, e.y - 60) < 1.5, JSON.stringify(e));
+  await p.go('[data-a=undo]'); assert(!eq((await p.last()).data).some(i => i.k === 'cone')); await p.go('[data-tool=sel]'); const n0 = JSON.stringify((await p.last()).data.items), c0 = await p.evaluate(() => API3.cam.az); await p.drag([60, 560], [160, 590]); assert.notEqual(await p.evaluate(() => API3.cam.az), c0); const z0 = await p.evaluate(() => API3.cam.d); await p.pinch([195, 420], 40, 100); assert(await p.evaluate(() => API3.cam.d) < z0); assert.equal(JSON.stringify((await p.last()).data.items), n0);
+  await p.go('[data-v=on]'); assert(!await p.$('.ed.is3')); assert(!await p.$('.c3')); return p;
+});
 (async () => {
-  br = await chromium.launch(); const list = T.filter(([k]) => k.includes(only));
+  br = await chromium.launch(); const [no, of] = (process.env.BTT_DILIM || '1/1').split('/').map(Number), list = T.filter(([k]) => k.includes(only)).filter((_, i) => i % of === no - 1);
   for (const [k, f] of list) { n++; try { const p = await Promise.race([f(), new Promise((_, no) => setTimeout(() => no(new Error('test 120 sn içinde bitmedi')), 120000))]); assert.deepEqual(p.errs, []); await p.context().close(); console.log('PASS ', k); } catch (e) { fails++; console.log('FAIL ', k, '\n     ', String(e.stack).split('\n').slice(0, 6).join('\n      ')); } }
   await br.close(); console.log(`\nToplam: ${n}  Geçti: ${n - fails}  Kaldı: ${fails}`); process.exit(fails ? 1 : 0);
 })();

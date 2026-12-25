@@ -11,6 +11,7 @@ Antrenörler için Android taktik tahtası. Kulüpten bağımsızdır: uygulamay
 | `www/lang/tr.js` | Bütün arayüz metinleri. Yeni dil: dosyayı kopyala, çevir, `index.html` içindeki satırı değiştir |
 | `www/js/core.js` | Saha, diziliş, çizim hesapları |
 | `www/js/board.js` | Liste ve çizim ekranı |
+| `www/js/orders.js`, `plays.js` | Oyuncu ve takım komutları, hazır idman ve maç hareketleri |
 | `www/js/club.js` | Kulüp kurulumu, kadro ve gruplar, yedek, hakkında |
 | `www/js/store.js` | Cihazdaki kayıt (IndexedDB) |
 | `www/js/sync.js` | Hesaba yedekleme ve eşitleme |
@@ -53,7 +54,16 @@ npx http-server www -p 8765 &
 BTT_BASE=http://127.0.0.1:8765 node tests/ui.cjs
 ```
 
+Uzun sürerse parçalara bölüp aynı anda çalıştır: `BTT_DILIM=1/3`, `2/3`, `3/3`.
+
 Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır (`npm i -D playwright` ve `npx playwright install chromium` gerekir).
+
+## Komutlar ve 3D'de çalışma (1.3.0)
+
+- "Komut" aracında oyuncuya dokunup komut verilir (pas, havadan, top sür, şut, kafa, koş, depar, pres, adam tut, topu kap, kurtar, yerine dön, bekle) ya da oyuncudan sürüklenir. "Takıma komut" bütün takıma verir.
+- Bir adımdaki komutlar birlikte oynar. Adım `k`'nin komutları `frames[k].c` içindedir: `{ id, k: komut, to: [x, y] | tg: oyuncu, n: not }`. `frames[k].a = 1`: süre komutlardan hesaplanır. Oyuncuların yerleri yine `item.tr` içindedir; bu yüzden eski sürüm, video, sunum ve hesaba yedekleme aynı kaydı okur.
+- Komutlar `runOrders` ile yere ve süreye çevrilir; top uçuşu ve oyuncu hareketi (`live`) kaydedilmez, oynarken hesaplanır.
+- Tahtadaki "3D" düğmesi bütün araçları 3D sahnede açar. Üstteki saydam tuval dokunmayı alır; `view3d.js` içindeki `lens()` dünya ile ekran arasında çevirir, `pick()` dokunulan oyuncuyu bulur. Fotoğraf sahada 3D açılmaz.
 
 ## Üyelik ve lisans (1.1.0)
 
