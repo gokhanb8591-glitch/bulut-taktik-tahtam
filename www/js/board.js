@@ -82,7 +82,7 @@
   const NEW = { boards: tr("yeni_tahta"), tpl: tr("yeni_tahta"), ses: tr("yeni_seans"), lib: tr("calisma_ekle_2") };
   function renderList() {
     if (E || PL.open()) return; const tabs = [['boards', tr("tahtalar")], ['ses', tr("seanslar")], ['lib', tr("kutuphane")], ['tpl', tr("sablonlar")], ['trash', tr("cop_kutusu")]].filter(Boolean);
-    app.innerHTML = `<div class="ls"><div class="lh"><div class="r"><img src="img/logo.svg" alt=""><h1>${tr("bulut_taktik_tahtam")}</h1><button type="button" class="ib" data-state aria-label="${tr("kayit_durumu")}"><i class="dot"></i></button><button type="button" class="ib cb" data-club aria-label="${tr("kulup_ve_ayarlar")}">${CLUB.badge()}</button></div><div class="tabs">${tabs.map(([k, t]) => `<button type="button" data-tab="${k}" class="${L.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div></div><div class="lb"><div data-warn></div><input class="srch" type="search" placeholder="${tr("ara")}" aria-label="${tr("ara")}" value="${esc(L.q)}"><div data-list></div>${CLUB.maker()}</div>${NEW[L.tab] ? `<button type="button" class="btn fab" data-new>${ic('plus')} ${NEW[L.tab]}</button>` : ''}</div>`;
+    app.innerHTML = `<div class="ls"><div class="lh"><div class="r"><img src="img/logo.png" alt=""><h1>${tr("bulut_taktik_tahtam")}</h1><button type="button" class="ib" data-state aria-label="${tr("kayit_durumu")}"><i class="dot"></i></button><button type="button" class="ib cb" data-club aria-label="${tr("kulup_ve_ayarlar")}">${CLUB.badge()}</button></div><div class="tabs">${tabs.map(([k, t]) => `<button type="button" data-tab="${k}" class="${L.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div></div><div class="lb"><div data-warn></div><input class="srch" type="search" placeholder="${tr("ara")}" aria-label="${tr("ara")}" value="${esc(L.q)}"><div data-list></div>${CLUB.maker()}</div>${NEW[L.tab] ? `<button type="button" class="btn fab" data-new>${ic('plus')} ${NEW[L.tab]}</button>` : ''}</div>`;
     $('[data-club]').onclick = () => CLUB.menu();
     $('[data-state]').onclick = () => toast(stateText());
     $$('[data-tab]').forEach(b => b.onclick = () => { L.tab = b.dataset.tab; renderList(); });
@@ -171,7 +171,7 @@
   const ext = it => it.t === 'e' ? Math.max(...T.equipBox(E.doc, it, E.view)) : T.radius(E.doc) * E.view.s;
   /** Hareket ekranında önceki kareden gelen yollar: soluk çıkış yeri ve kesik iz. */
   function trails(g, d, w) {
-    g.save(); g.strokeStyle = g.fillStyle = d.pitch.theme === 'light' ? '#10231B' : '#FFFFFF'; g.lineWidth = 2.5;
+    g.save(); g.strokeStyle = g.fillStyle = d.pitch.theme === 'light' ? '#0F1728' : '#FFFFFF'; g.lineWidth = 2.5;
     for (const i of d.items) { const t = T.trail(d, i); if (!t) continue; const c = t.m && T.ctrl(t.a, t.m, t.b), a = T.toV(w, ...t.a); g.globalAlpha = .8; g.setLineDash([3, 6]); g.beginPath(); for (let k = 0; k <= 20; k++) g.lineTo(...T.toV(w, ...(c ? T.quad(t.a, c, t.b, k / 20) : [t.a[0] + (t.b[0] - t.a[0]) * k / 20, t.a[1] + (t.b[1] - t.a[1]) * k / 20]))); g.stroke(); g.setLineDash([]); g.globalAlpha = .3; g.beginPath(); g.arc(a[0], a[1], i.t === 'e' ? 7 : T.radius(d) * w.s * .9, 0, 7); g.fill(); }
     g.restore();
   }

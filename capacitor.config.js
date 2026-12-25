@@ -4,5 +4,5 @@ module.exports = {
   appId: app.appId,
   appName: app.appName,
   webDir: 'www',
-  android: { backgroundColor: '#10231B' },
+  android: { backgroundColor: '#FFFFFF' },
 };

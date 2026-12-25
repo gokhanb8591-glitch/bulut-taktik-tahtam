@@ -2,9 +2,9 @@
 window.bttOut = u => {
   'use strict';
   const { T, ST, S, $, $$, esc, ic, toast, sheet, closeSheet, menu, fail, seg, on, say, app } = u, SH = window.bttShow;
-  const SIZE = { '16:9': [1920, 1080], '4:3': [1600, 1200], '1:1': [1440, 1440], '9:16': [1080, 1920] }, VID = { '16:9': [1280, 720], '4:3': [960, 720], '1:1': [960, 960], '9:16': [720, 1280] }, INK = '#14201B', SIGN = tr("bulut_taktik_tahtam");
+  const SIZE = { '16:9': [1920, 1080], '4:3': [1600, 1200], '1:1': [1440, 1440], '9:16': [1080, 1920] }, VID = { '16:9': [1280, 720], '4:3': [960, 720], '1:1': [960, 960], '9:16': [720, 1280] }, INK = '#0F1728', SIGN = tr("bulut_taktik_tahtam");
   // Çıktılar kulübün adı, logosu ve iki rengiyle çıkar. ON: ana rengin üstündeki yazı; TX: beyaz üstünde ana renkte yazı (renk çok açıksa koyu).
-  const club = () => S.club || { name: '', c1: '#10231B', c2: '#B6F03C', logo: null }, C1 = () => club().c1, C2 = () => club().c2, light = c => T.lum(c) > .62, ON = () => light(C1()) ? INK : '#fff', TX = () => light(C1()) ? INK : C1();
+  const club = () => S.club || { name: '', c1: '#0F1728', c2: '#0CAEC8', logo: null }, C1 = () => club().c1, C2 = () => club().c2, light = c => T.lum(c) > .62, ON = () => light(C1()) ? INK : '#fff', TX = () => light(C1()) ? INK : C1();
   const F = { ratio: '16:9' }, ratios = () => seg('ra', Object.keys(SIZE).map(k => [k, k]), F.ratio), font = (px, w = 700) => `${w} ${px}px ${T.FONT}`;
   const fileName = (n, x) => (String(n).toLocaleLowerCase(BTT_LC).replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c])).normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'taktik') + '.' + x;
   let logoP = null, logoSrc = null; const logo = () => { const src = club().logo; if (src !== logoSrc) { logoSrc = src; logoP = null; } return logoP || (logoP = src ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { logoP = null; ok(null); }; i.src = src; }) : Promise.resolve(null)); };

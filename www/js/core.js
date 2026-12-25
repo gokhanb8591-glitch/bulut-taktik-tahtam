@@ -16,7 +16,7 @@
   const area = doc => { const p = doc.pitch; if (p.type !== 'photo') return PITCH[p.type].crop; const r = p.ar || 1.5; return r >= 1 ? [0, 0, 60 * r, 60] : [0, 0, 60, 60 / r]; };
   const base = doc => doc.pitch.type === 'photo' ? 42 : PITCH[doc.pitch.type].crop[3], pad = doc => doc.pitch.type === 'photo' ? 0 : PITCH[doc.pitch.type].crop[3] * .045;
   /** Kulüp işareti: logo, altında kulübün adı (logo yoksa yalnız ad). Kare tuval; yazı saha çizgisinin renginde. */
-  let marks = {}, markLogo = null, clubInfo = { name: '', c1: '#10231B', c2: '#B6F03C' };
+  let marks = {}, markLogo = null, clubInfo = { name: '', c1: '#0F1728', c2: '#0CAEC8' };
   function clubMark(line) {
     if (typeof document === 'undefined' || (!markLogo && !clubInfo.name)) return null; if (marks[line]) return marks[line]; const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
     if (markLogo) { const k = Math.min(360 / markLogo.naturalWidth, 360 / markLogo.naturalHeight), w = markLogo.naturalWidth * k, h = markLogo.naturalHeight * k; g.drawImage(markLogo, 256 - w / 2, 180 - h / 2, w, h); }
@@ -24,7 +24,7 @@
   }
   /** İki renk birbirine yakın mı (rakip forması kulübünkiyle karışmasın). */
   const near = (a, b) => { const x = parseInt(String(a).slice(1), 16), y = parseInt(String(b).slice(1), 16); return Math.hypot((x >> 16) - (y >> 16), (x >> 8 & 255) - (y >> 8 & 255), (x & 255) - (y & 255)) < 110; };
-  const setClub = c => { clubInfo = { name: (c && c.name) || '', c1: (c && c.c1) || '#10231B', c2: (c && c.c2) || '#B6F03C' }; marks = {}; };
+  const setClub = c => { clubInfo = { name: (c && c.name) || '', c1: (c && c.c1) || '#0F1728', c2: (c && c.c2) || '#0CAEC8' }; marks = {}; };
   let photoOf = () => null; // uid → hazır görsel; ekran tarafı verir
   const THEMES = {
     green: { label: tr("yesil"), a: '#2F8F4E', b: '#2A8447', line: '#FFFFFF' },
@@ -70,7 +70,7 @@
   function newDoc(o) {
     return {
       v: 1, pitch: { type: (o && o.type) || 'full', orient: (o && o.orient) || 'v', theme: 'green' },
-      teams: { a: { name: clubInfo.name || tr("bizim_takim"), color: clubInfo.c1 === '#10231B' && !clubInfo.name ? '#16C7D9' : clubInfo.c1, gk: '#FFD43B' }, b: { name: tr("rakip"), color: near(clubInfo.c1, '#E5383B') ? '#FFFFFF' : '#E5383B', gk: '#7ED957' } },
+      teams: { a: { name: clubInfo.name || tr("bizim_takim"), color: clubInfo.c1 === '#0F1728' && !clubInfo.name ? '#16C7D9' : clubInfo.c1, gk: '#FFD43B' }, b: { name: tr("rakip"), color: near(clubInfo.c1, '#E5383B') ? '#FFFFFF' : '#E5383B', gk: '#7ED957' } },
       show: { names: true, photos: false, dirs: true }, size: 1, items: [], bench: { a: [], b: [] },
     };
   }

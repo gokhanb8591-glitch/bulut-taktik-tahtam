@@ -2,12 +2,12 @@
 window.bttClubUi = u => {
   'use strict';
   const { T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app } = u;
-  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.0.1';
+  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.0.2';
   const COLORS = ['#D62828', '#E85D04', '#F4B400', '#FFD43B', '#1B9E5A', '#0B6E4F', '#16C7D9', '#1D5FD6', '#0B2B5C', '#6A3FB5', '#C2185B', '#7A1F2B', '#111820', '#5F6B73', '#FFFFFF'];
   const POS = [['goalkeeper', tr("kaleci")], ['defender', tr("defans")], ['midfielder', tr("orta_saha")], ['forward', tr("forvet")]], posName = k => (POS.find(p => p[0] === k) || ['', ''])[1];
   const hex = v => { v = String(v || '').trim().toUpperCase(); if (/^[0-9A-F]{6}$/.test(v)) v = '#' + v; return /^#[0-9A-F]{6}$/.test(v) ? v : null; };
   const initials = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toLocaleUpperCase(BTT_LC) || '?';
-  const inkOn = c => T.lum(c) > .62 ? '#14201B' : '#FFFFFF';
+  const inkOn = c => T.lum(c) > .62 ? '#0F1728' : '#FFFFFF';
 
   // ---------- Üretici bandı ----------
   const MK = window.BTT_MAKER || {};
@@ -36,7 +36,7 @@ window.bttClubUi = u => {
   // ---------- Kulüp ----------
   const load = () => SH.setLogo(S.club && S.club.logo);
   /** Başlıktaki kulüp düğmesi: logo, yoksa kulübün renginde baş harfler. */
-  const badge = () => { const c = S.club; return c && c.logo ? `<img class="cl" src="${esc(c.logo)}" alt="">` : `<span class="cl" style="background:${esc(c ? c.c1 : '#10231B')};color:${inkOn(c ? c.c1 : '#10231B')}">${esc(initials(c && c.name))}</span>`; };
+  const badge = () => { const c = S.club; return c && c.logo ? `<img class="cl" src="${esc(c.logo)}" alt="">` : `<span class="cl" style="background:${esc(c ? c.c1 : '#0F1728')};color:${inkOn(c ? c.c1 : '#0F1728')}">${esc(initials(c && c.name))}</span>`; };
   const swatches = (name, cur) => `<div class="cs">${COLORS.map(c => `<button type="button" data-${name}="${c}" class="${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${tr("renk", c)}" aria-pressed="${c === cur}"></button>`).join('')}</div><label class="fd hx"><span>${tr("renk_kodu_istege_bagli")}</span><input data-${name}x maxlength="7" placeholder="${tr("1d5fd6")}" value="${COLORS.includes(cur) ? '' : esc(cur)}" autocapitalize="characters"></label>`;
   /** Kulüp formu. box: formun basılacağı yer; d: düzenlenen kopya. */
   function clubForm(box, d) {
@@ -54,7 +54,7 @@ window.bttClubUi = u => {
   /** İlk açılış: kulüp bilgisi girilmeden tahtalar açılmaz. */
   function setup(done) {
     const d = { name: '', logo: null, c1: '#1D5FD6', c2: '#FFFFFF' };
-    app.innerHTML = `<div class="su"><div class="sub"><img src="img/logo.svg" alt="" width="84" height="84"><h1>${APP}</h1><p>${tr("hos_geldin_once_kulubunu_tanit_saha")}</p></div><div class="suf"><div data-form></div><button type="button" class="btn" data-go style="width:100%;margin-top:18px">${tr("basla")}</button><button type="button" class="btn g" data-rs style="width:100%;margin-top:10px">${ic('restore')} ${tr("yedekten_yukle")}</button>${maker()}</div></div>`;
+    app.innerHTML = `<div class="su"><div class="sub"><img src="img/logo.png" alt="" width="84" height="84"><h1>${APP}</h1><p>${tr("hos_geldin_once_kulubunu_tanit_saha")}</p></div><div class="suf"><div data-form></div><button type="button" class="btn" data-go style="width:100%;margin-top:18px">${tr("basla")}</button><button type="button" class="btn g" data-rs style="width:100%;margin-top:10px">${ic('restore')} ${tr("yedekten_yukle")}</button>${maker()}</div></div>`;
     clubForm($('[data-form]', app), d);
     $('[data-go]', app).onclick = () => { if (valid(d)) store(d).then(done).catch(fail); };
     $('[data-rs]', app).onclick = () => restore(() => { if (S.club) done(); });
@@ -117,7 +117,7 @@ ${cur ? `<div class="rh"><h4>${esc(cur.name)}</h4><button type="button" class="i
   // ---------- Hakkında ----------
   const MIT = 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
   function about() {
-    sheet(tr("hakkinda"), `<div class="ab"><img src="img/logo.svg" alt="" width="96" height="96"><b>${APP}</b><small>${tr("surum", VERSION)}</small></div><p class="tx">${tr("antrenorler_icin_taktik_tahtasi_dizilis_cizi")}</p><p class="note">${tr("telefonu_degistirmeden_ya_da_uygulamayi_silm")}</p><h4>${tr("acik_kaynak_lisanslari")}</h4><p class="note"><b>${tr("three_js")}</b> ${tr("copyright_2010_2026_three_js_authors")}<br><b>${tr("capacitor")}</b> ${tr("copyright_2017_present_drifty_co_mit")}</p><details class="lic"><summary>${tr("mit_lisans_metni")}</summary><p>${esc(MIT)}</p></details>${maker()}`);
+    sheet(tr("hakkinda"), `<div class="ab"><img src="img/logo.png" alt="" width="96" height="96"><b>${APP}</b><small>${tr("surum", VERSION)}</small></div><p class="tx">${tr("antrenorler_icin_taktik_tahtasi_dizilis_cizi")}</p><p class="note">${tr("telefonu_degistirmeden_ya_da_uygulamayi_silm")}</p><h4>${tr("acik_kaynak_lisanslari")}</h4><p class="note"><b>${tr("three_js")}</b> ${tr("copyright_2010_2026_three_js_authors")}<br><b>${tr("capacitor")}</b> ${tr("copyright_2017_present_drifty_co_mit")}</p><details class="lic"><summary>${tr("mit_lisans_metni")}</summary><p>${esc(MIT)}</p></details>${maker()}`);
   }
 
   const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())], ['info', tr("hakkinda"), about]]);
