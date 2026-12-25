@@ -141,3 +141,4 @@ div.tk-load{display:flex;flex-direction:column;align-items:center;justify-conten
 .ab{text-align:center;padding:8px 0 4px}.ab img{border-radius:22px;display:block;margin:0 auto 10px}.ab b{display:block;font-size:20px}.ab small{color:var(--mute)}
 .lic summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--t2);cursor:pointer}.lic p{font-size:12px;line-height:1.5;color:var(--mute);margin:0}
 .tk-load img{display:block;margin:0 auto 14px;border-radius:28px}.tk-load b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+.mk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:18px;padding:0;border:0;background:none;font:600 12.5px/1 inherit;font-family:inherit;color:var(--mute)}.mk img{height:15px;width:auto}button.mk{cursor:pointer;text-decoration:underline;text-underline-offset:3px}

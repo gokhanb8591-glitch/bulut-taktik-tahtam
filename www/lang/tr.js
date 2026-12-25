@@ -435,6 +435,7 @@
     "sure": "Süre",
     "sure_dk": "Süre (dk)",
     "surum": "Sürüm {0}",
+    "tarafindan_uretilmistir": "{0} tarafından üretilmiştir",
     "tahta": "Tahta",
     "tahta_2": "Tahta {0}",
     "tahta_adi": "Tahta adı",
