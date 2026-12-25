@@ -80,8 +80,10 @@ Uygulama açılışta WebFabrik merkezine bağlanır (`www/js/uyelik.js`; adres 
 - Giriş ya da üyelik (e-posta + şifre), e-posta kodu, üyelik formu (ad soyad, kulüp, şehir; görev ve telefon isteğe bağlı) ve KVKK onayı.
 - Form tamamlanınca ücretsiz deneme başlar (1 hafta; süre merkezde ayarlanır: WebFabrik Yönetim > Uygulamalar > Düzenle > "Ücretsiz deneme süresi (saat)" = 168). Süre dolunca kilit ekranı gelir; lisans yönetim uygulamasından açılır.
 - Lisans kişiye verilir. Aynı telefonda ikinci hesap yeni deneme alamaz. Bağlantı yokken süresi dolmamış deneme ya da lisansla uygulama açılır.
-- Mağaza üzerinden satın alma ve Google ile giriş henüz yok.
-- `maker.js` içinde `api` boş bırakılırsa uygulama üyeliksiz çalışır. Test: `tests/uyelik.cjs`.
+- Google ve Apple ile giriş (1.5.0): düğmeler sunucuda tanım yapılınca kendiliğinden görünür (`GET /v1/auth/options`), uygulamayı yenilemek gerekmez. Google telefondaki hesapla (Credential Manager, `GirisPlugin.java`), Apple tarayıcı sekmesiyle çalışır; dönüş adresi `PAKET_ADI://giris`. Aynı e-postadaki üyeliğe bağlanır, ikinci hesap açılmaz. Tanım adımları: webfabrik-yonetim deposu, `sunucu/KURULUM.md`.
+- İmza anahtarı ya da paket adı değişirse Google Cloud'daki Android istemcisi de güncellenmelidir (SHA-1).
+- Mağaza üzerinden satın alma henüz yok.
+- `maker.js` içinde `api` boş bırakılırsa uygulama üyeliksiz çalışır. Test: `tests/uyelik.cjs` (sahte Google ve Apple için `WF_SAHTE`, webfabrik-yonetim deposundaki `tests/sahte-kimlik.cjs`).
 
 ## Hesaba yedekleme (1.2.0)
 
