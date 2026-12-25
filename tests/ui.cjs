@@ -4,7 +4,7 @@ const assert = require('assert'), { chromium } = require('playwright'), B = proc
 let br, fails = 0, n = 0;
 async function open(who = 'coach', vp = { width: 390, height: 780 }, cx) {
   if (!cx) cx = await br.newContext({ viewport: vp, hasTouch: true, isMobile: true });
-  const p = await cx.newPage(); p.setDefaultTimeout(9000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); const c = await cx.newCDPSession(p); p.cdp = c; const W = ms => p.waitForTimeout(ms);
+  const p = await cx.newPage(); await p.addInitScript(() => { window.BTT_UYELIKSIZ = true; }); p.setDefaultTimeout(9000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); const c = await cx.newCDPSession(p); p.cdp = c; const W = ms => p.waitForTimeout(ms);
   const t = (type, pts) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   p.drag = async (a, b, k = 8) => { await t('touchStart', [a]); for (let i = 1; i <= k; i++) await t('touchMove', [[a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k]]); await t('touchEnd', []); await W(330); };
   p.long = async a => { await t('touchStart', [a]); await W(560); await t('touchEnd', []); await W(120); };
@@ -145,7 +145,7 @@ test('3D: açılır, döner, hazır açılar, oynar, düz görünüme döner; in
   const c0 = await cam(); await p.drag([300, 400], [120, 380]); const c1 = await cam(); assert(Math.abs(c1.az - c0.az) > 20, 'döner'); assert.equal(await p.textContent('.pz .pt0 small'), sub, 'döndürmek tahta değiştirmez'); await p.pinch([195, 400], 30, 120); assert((await cam()).d < c1.d * .6, 'yaklaşır'); await p.go('[data-z="k:top"]'); await p.waitForTimeout(900); const c2 = await cam(); assert(c2.po < 5, 'tepeden');
   await p.go('[data-z="k:side"]'); await p.waitForTimeout(900); await p.go('.pz [data-z=play]'); await p.waitForTimeout(600); assert(await p.evaluate(() => SH0.d3().info().calls) < 120, 'çizim sayısı'); await p.go('.pz [data-z=play]');
   await p.point([200, 300]); assert(await p.evaluate(() => document.querySelector('.pz').classList.contains('hid')), 'dokununca gizlenir'); await p.point([200, 300]); await p.go('.pz [data-z=d3]'); assert(!(await p.$('.c3')), 'düz görünüm'); await p.go('.pz [data-z=close]'); assert.deepEqual((await p.last()).data, d, 'tahta değişmez');
-  const t = await p.context().newPage(), er = []; t.on('pageerror', e => er.push(e.message)); await t.goto(B + '/index.html'); await t.waitForSelector('.cd'); await t.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); /* internete çıkmadan */ await t.locator('.cd .op').first().tap(); await t.locator('[data-a=share]').tap(); await t.locator('.mi', { hasText: '3D' }).tap(); await t.waitForSelector('.pz.is3', { timeout: 20000 }); assert.deepEqual(er, []); await t.close(); return p;
+  const t = await p.context().newPage(), er = []; await t.addInitScript(() => { window.BTT_UYELIKSIZ = true; }); t.on('pageerror', e => er.push(e.message)); await t.goto(B + '/index.html'); await t.waitForSelector('.cd'); await t.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); /* internete çıkmadan */ await t.locator('.cd .op').first().tap(); await t.locator('[data-a=share]').tap(); await t.locator('.mi', { hasText: '3D' }).tap(); await t.waitForSelector('.pz.is3', { timeout: 20000 }); assert.deepEqual(er, []); await t.close(); return p;
 });
 test('hız: 22 oyuncu ve 30 çizim, 4 kat yavaşlatılmış işlemcide sürükleme', async () => {
   const p = await open('coach', { width: 390, height: 780 }); await p.home(); await p.neu(0); const u = (await p.last()).uid;

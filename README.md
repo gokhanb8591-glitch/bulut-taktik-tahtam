@@ -53,3 +53,14 @@ BTT_BASE=http://127.0.0.1:8765 node tests/ui.cjs
 ```
 
 Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır (`npm i -D playwright` ve `npx playwright install chromium` gerekir).
+
+## Üyelik ve lisans (1.1.0)
+
+Uygulama açılışta WebFabrik merkezine bağlanır (`www/js/uyelik.js`; adres ve kısa ad `www/js/maker.js` içinde).
+
+- Giriş ya da üyelik (e-posta + şifre), e-posta kodu, üyelik formu (ad soyad, kulüp, şehir; görev ve telefon isteğe bağlı) ve KVKK onayı.
+- Form tamamlanınca ücretsiz deneme başlar (süre merkezde ayarlanır, 24 saat). Süre dolunca kilit ekranı gelir; lisans yönetim uygulamasından açılır.
+- Lisans kişiye verilir. Aynı telefonda ikinci hesap yeni deneme alamaz. Bağlantı yokken süresi dolmamış deneme ya da lisansla uygulama açılır.
+- Tahtalar, kadro ve kulüp bilgisi yine yalnız cihazda durur.
+- Mağaza üzerinden satın alma ve Google ile giriş henüz yok.
+- `maker.js` içinde `api` boş bırakılırsa uygulama üyeliksiz çalışır. Test: `tests/uyelik.cjs`.

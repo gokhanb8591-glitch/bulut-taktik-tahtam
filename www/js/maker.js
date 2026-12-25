@@ -5,5 +5,9 @@ window.BTT_MAKER = {
   name: 'WebFabrik',
   playUrl: '',
   appStoreUrl: '',
-  webUrl: ''
+  webUrl: '',
+  // Üyelik ve lisans merkezi. api boş bırakılırsa uygulama üyeliksiz (yalnız cihazda) çalışır.
+  api: 'https://webfabrik.com.tr/api',
+  slug: 'bulut-taktik-tahtam',      // merkezdeki uygulamanın kısa adı
+  support: 'bilgi@webfabrik.com.tr'  // lisans ve destek için yazılacak adres
 };

@@ -2,7 +2,7 @@
 window.bttClubUi = u => {
   'use strict';
   const { T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app } = u;
-  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.0.2';
+  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.1.0';
   const COLORS = ['#D62828', '#E85D04', '#F4B400', '#FFD43B', '#1B9E5A', '#0B6E4F', '#16C7D9', '#1D5FD6', '#0B2B5C', '#6A3FB5', '#C2185B', '#7A1F2B', '#111820', '#5F6B73', '#FFFFFF'];
   const POS = [['goalkeeper', tr("kaleci")], ['defender', tr("defans")], ['midfielder', tr("orta_saha")], ['forward', tr("forvet")]], posName = k => (POS.find(p => p[0] === k) || ['', ''])[1];
   const hex = v => { v = String(v || '').trim().toUpperCase(); if (/^[0-9A-F]{6}$/.test(v)) v = '#' + v; return /^#[0-9A-F]{6}$/.test(v) ? v : null; };
@@ -120,6 +120,6 @@ ${cur ? `<div class="rh"><h4>${esc(cur.name)}</h4><button type="button" class="i
     sheet(tr("hakkinda"), `<div class="ab"><img src="img/logo.png" alt="" width="96" height="96"><b>${APP}</b><small>${tr("surum", VERSION)}</small></div><p class="tx">${tr("antrenorler_icin_taktik_tahtasi_dizilis_cizi")}</p><p class="note">${tr("telefonu_degistirmeden_ya_da_uygulamayi_silm")}</p><h4>${tr("acik_kaynak_lisanslari")}</h4><p class="note"><b>${tr("three_js")}</b> ${tr("copyright_2010_2026_three_js_authors")}<br><b>${tr("capacitor")}</b> ${tr("copyright_2017_present_drifty_co_mit")}</p><details class="lic"><summary>${tr("mit_lisans_metni")}</summary><p>${esc(MIT)}</p></details>${maker()}`);
   }
 
-  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())], ['info', tr("hakkinda"), about]]);
+  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())]].concat(window.bttUye.enabled() ? [['squad', tr("uy_hesap_baslik"), () => window.bttUye.account()]] : [], [['info', tr("hakkinda"), about]]));
   return { load, badge, setup, menu: open, roster, edit, about, maker };
 };

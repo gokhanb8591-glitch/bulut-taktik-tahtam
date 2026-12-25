@@ -541,7 +541,7 @@
 
   // ---------- Başlat ----------
   history.replaceState({}, '');
-  ST.start().then(() => CLUB.load()).then(() => S.club ? renderList() : CLUB.setup(renderList)).catch(e => {
+  ST.start().then(() => window.bttUye.gate()).then(() => CLUB.load()).then(() => S.club ? renderList() : CLUB.setup(renderList)).catch(e => {
     app.innerHTML = `<div class="tk-msg"><b>${tr("uygulama_acilamadi")}</b><p>${esc(e.message || tr("cihazdaki_kayitlar_okunamadi"))}</p><button type="button" class="btn" data-re>${tr("yeniden_dene")}</button></div>`;
     $('[data-re]').onclick = () => location.reload();
   });
