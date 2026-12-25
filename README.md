@@ -12,6 +12,7 @@ Antrenörler için Android taktik tahtası. Kulüpten bağımsızdır: uygulamay
 | `www/js/core.js` | Saha, diziliş, çizim hesapları |
 | `www/js/board.js` | Liste ve çizim ekranı |
 | `www/js/orders.js`, `plays.js` | Oyuncu ve takım komutları, hazır idman ve maç hareketleri |
+| `www/js/match.js`, `matchday.js` | Maç kaydının hesapları, maç günü ekranı |
 | `www/js/club.js` | Kulüp kurulumu, kadro ve gruplar, yedek, hakkında |
 | `www/js/store.js` | Cihazdaki kayıt (IndexedDB) |
 | `www/js/sync.js` | Hesaba yedekleme ve eşitleme |
@@ -64,6 +65,13 @@ Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır
 - Bir adımdaki komutlar birlikte oynar. Adım `k`'nin komutları `frames[k].c` içindedir: `{ id, k: komut, to: [x, y] | tg: oyuncu, n: not }`. `frames[k].a = 1`: süre komutlardan hesaplanır. Oyuncuların yerleri yine `item.tr` içindedir; bu yüzden eski sürüm, video, sunum ve hesaba yedekleme aynı kaydı okur.
 - Komutlar `runOrders` ile yere ve süreye çevrilir; top uçuşu ve oyuncu hareketi (`live`) kaydedilmez, oynarken hesaplanır.
 - Tahtadaki "3D" düğmesi bütün araçları 3D sahnede açar. Üstteki saydam tuval dokunmayı alır; `view3d.js` içindeki `lens()` dünya ile ekran arasında çevirir, `pick()` dokunulan oyuncuyu bulur. Fotoğraf sahada 3D açılmaz.
+
+## Maç günü (1.4.0)
+
+- "Maçlar" sekmesi. Kadro bir gruptan ya da tahtadan gelir; açık tahtada paylaş menüsündeki "Bu kadroyla maç aç" da aynı işi yapar.
+- Maç, kadronun tahtasının kopyasıyla açılır. Oyuncu değişikliği ve kırmızı kart bu maç tahtasına da işlenir; asıl tahta değişmez.
+- Kayıt `kind: 'match'`tır, biçimi `match.js` başında yazılıdır. Saat başlangıç anından hesaplanır; uygulama kapansa da doğru kalır. Skor, sahadakiler ve oynanan dakikalar her zaman olaylardan hesaplanır.
+- Maç kaydı da diğerleri gibi hesaba yedeklenir. Eski sürümler bu kaydı görmezden gelir.
 
 ## Üyelik ve lisans (1.1.0)
 

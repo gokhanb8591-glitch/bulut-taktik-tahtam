@@ -25,6 +25,7 @@
   });
   Object.assign(IC, { cube: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', share: '<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="5.500" r="2.500"/><circle cx="17" cy="18.500" r="2.500"/><path d="M8.200 10.800l6.600-4M8.200 13.200l6.600 4"/>', link: '<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>', img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4 3 2.500 4-4.500 5 5"/>', video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' });
   Object.assign(IC, { cmd: '<circle cx="9" cy="14.500" r="5"/><path d="M12.500 11L20.500 8.500v4L14 14M9 14.500h.010M9 6.500V3.500M4.500 8L3 6"/>', cross: '<path d="M4 19C5 5 15 3 19 14M14.500 11.500L19 14l2-5"/>', shoot: '<path d="M4 5h16v11M4 5v11"/><circle cx="12" cy="13" r="2.500"/><path d="M8 20l2-3M16 20l-2-3"/>', header: '<circle cx="9" cy="13" r="4.500"/><circle cx="17" cy="6" r="2.500"/><path d="M4 21c1-3 9-3 10 0"/>', sprint: '<path d="M4 6l6 6-6 6M11 6l6 6-6 6M20 6v12"/>', press: '<circle cx="17" cy="12" r="3.500"/><path d="M3 12h8M8 8.500l3.500 3.500L8 15.500M3 6h4M3 18h4"/>', mark: '<circle cx="8" cy="12" r="3.500"/><circle cx="16" cy="12" r="3.500"/><path d="M3 5h4M3 5v4M21 19h-4M21 19v-4"/>', tackle: '<path d="M3 18l8-3 5 1M11 15L8 9M4 21h16"/><circle cx="19" cy="15" r="2.500"/><circle cx="7" cy="6" r="2"/>', save: '<path d="M6 20v-8M6 12V7a1.500 1.500 0 013 0v4M9 11V5a1.500 1.500 0 013 0v6M12 11V6a1.500 1.500 0 013 0v6M15 12V9a1.500 1.500 0 013 0v6c0 4-2 6-5 6H9l-3-2"/>', back: '<path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3"/>', hold: '<circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/>', team: '<circle cx="7" cy="8" r="2.500"/><circle cx="17" cy="8" r="2.500"/><circle cx="12" cy="6" r="2.500"/><path d="M3 18c0-6 8-6 8 0M13 18c0-6 8-6 8 0"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010"/>', note: '<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 8h8M8 12h5"/>' });
+  Object.assign(IC, { whistle: IC.cmd, kart: '<rect x="7" y="4" width="10" height="16" rx="1.500"/>' });
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
   const mctx = document.createElement('canvas').getContext('2d'); T.setMeasure(mctx);
   const say = () => {};
@@ -69,37 +70,37 @@
 
   // ================= LİSTE =================
   const L = { tab: 'boards', folder: null, q: '' };
-  const KIND = { board: tr("tahta"), session: tr("seans"), drill: tr("kutuphane_calismasi") };
+  const KIND = { board: tr("tahta"), match: tr("mg_mac"), session: tr("seans"), drill: tr("kutuphane_calismasi") };
   const recs = k => [...S.items.values()].filter(r => r.kind === k);
   const byDate = (a, b) => b.updated - a.updated, when = ms => new Date(ms).toLocaleDateString(BTT_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }), leftDays = r => Math.max(0, Math.ceil(ST.TRASH - (Date.now() - r.deleted) / ST.DAY));
   const folders = () => recs('folder').filter(r => !r.deleted).sort((a, b) => a.name.localeCompare(b.name, BTT_LC));
   function shown() {
     const q = L.q.toLocaleLowerCase(BTT_LC), m = r => !q || (r.name + ' ' + (r.owner || '')).toLocaleLowerCase(BTT_LC).includes(q);
-    if (L.tab === 'ses' || L.tab === 'lib') return PL.shown(L.tab, m);
+    if (L.tab === 'mac') return MD.shown(); if (L.tab === 'ses' || L.tab === 'lib') return PL.shown(L.tab, m);
     if (L.tab === 'trash') return [...S.items.values()].filter(r => KIND[r.kind] && r.deleted && m(r)).sort((x, y) => y.deleted - x.deleted);
     return recs('board').filter(m).filter(r => !r.deleted && !!r.tpl === (L.tab === 'tpl') && (L.tab === 'tpl' || !L.folder || r.folder === L.folder)).sort(byDate);
   }
   const stateText = () => S.state === 'error' ? (S.message || tr("cihaza_kaydedilemedi_2")) : window.bttSync.text();
-  const NEW = { boards: tr("yeni_tahta"), tpl: tr("yeni_tahta"), ses: tr("yeni_seans"), lib: tr("calisma_ekle_2") };
+  const NEW = { boards: tr("yeni_tahta"), mac: tr("mg_yeni"), tpl: tr("yeni_tahta"), ses: tr("yeni_seans"), lib: tr("calisma_ekle_2") };
   function renderList() {
-    if (E || PL.open()) return; const tabs = [['boards', tr("tahtalar")], ['ses', tr("seanslar")], ['lib', tr("kutuphane")], ['tpl', tr("sablonlar")], ['trash', tr("cop_kutusu")]].filter(Boolean);
+    if (E || SUB()) return; const tabs = [['boards', tr("tahtalar")], ['mac', tr("mg_maclar")], ['ses', tr("seanslar")], ['lib', tr("kutuphane")], ['tpl', tr("sablonlar")], ['trash', tr("cop_kutusu")]].filter(Boolean);
     app.innerHTML = `<div class="ls"><div class="lh"><div class="r"><img src="img/logo.png" alt=""><h1>${tr("bulut_taktik_tahtam")}</h1><button type="button" class="ib" data-state aria-label="${tr("kayit_durumu")}"><i class="dot"></i></button><button type="button" class="ib cb" data-club aria-label="${tr("kulup_ve_ayarlar")}">${CLUB.badge()}</button></div><div class="tabs">${tabs.map(([k, t]) => `<button type="button" data-tab="${k}" class="${L.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div></div><div class="lb"><div data-warn></div><input class="srch" type="search" placeholder="${tr("ara")}" aria-label="${tr("ara")}" value="${esc(L.q)}"><div data-list></div>${CLUB.maker()}</div>${NEW[L.tab] ? `<button type="button" class="btn fab" data-new>${ic('plus')} ${NEW[L.tab]}</button>` : ''}</div>`;
     $('[data-club]').onclick = () => CLUB.menu();
     $('[data-state]').onclick = () => toast(stateText());
     $$('[data-tab]').forEach(b => b.onclick = () => { L.tab = b.dataset.tab; renderList(); });
     $('.srch').oninput = e => { L.q = e.target.value.trim(); fillList(); };
-    const n = $('[data-new]'); if (n) n.onclick = () => L.tab === 'ses' ? PL.newSession() : L.tab === 'lib' ? PL.addToLib() : newSheet(); const t = $('.tabs .on'); if (t && t.scrollIntoView) t.parentNode.scrollLeft = t.offsetLeft - 60; fillList();
+    const n = $('[data-new]'); if (n) n.onclick = () => L.tab === 'mac' ? MD.newMatch() : L.tab === 'ses' ? PL.newSession() : L.tab === 'lib' ? PL.addToLib() : newSheet(); const t = $('.tabs .on'); if (t && t.scrollIntoView) t.parentNode.scrollLeft = t.offsetLeft - 60; fillList();
   }
   function fillList() {
     const box = $('[data-list]'); if (!box) return; const rows = shown(), fs = folders();
     $('.lh .dot').className = 'dot ' + window.bttSync.dot();
-    $('[data-warn]').innerHTML = S.memory ? `<div class="warn">${tr("bu_cihaz_kayda_izin_vermiyor_uygulamayi")}</div>` : S.state === 'error' ? `<div class="warn">${esc(S.message)}</div>` : '';
-    if (L.tab === 'ses') return PL.fillSessions(box, rows);
+    $('[data-warn]').innerHTML = S.memory ? `<div class="warn">${tr("bu_cihaz_kayda_izin_vermiyor_uygulamayi")}</div>` : S.state === 'error' ? `<div class="warn">${esc(S.message)}</div>` : ''; { const b = $('[data-warn]'); b.insertAdjacentHTML('beforeend', MD.liveBar()); MD.bindBar(b); }
+    if (L.tab === 'mac') return MD.fill(box, rows); if (L.tab === 'ses') return PL.fillSessions(box, rows);
     const empty = { lib: PL.filtered() || L.q ? tr("aramana_uyan_calisma_yok") : tr("kutuphane_bos_sik_kullandigin_calismalari_bi"), boards: L.q ? tr("aramana_uyan_tahta_yok") : L.folder ? tr("bu_klasorde_tahta_yok") : tr("henuz_tahtan_yok_yeni_tahta_ile"), tpl: tr("sablon_yok_bir_tahtanin_menusunden_sablon"), trash: tr("cop_kutusu_bos_silinen_tahtalar_burada") }[L.tab];
     const mine = L.tab !== 'lib', small = r => L.tab === 'trash' ? tr("gun_kaldi", KIND[r.kind], leftDays(r)) : L.tab === 'lib' ? PL.cardText(r) : ((r.data || {}).frames ? `${tr("kare", r.data.frames.length)} ` : '') + when(r.updated);
     const html = (L.tab === 'lib' ? PL.filters() : '') + (L.tab === 'boards' ? `<div class="fold"><button type="button" class="ch ${L.folder ? '' : 'on'}" data-f="">${tr("hepsi")}</button>${fs.map(f => `<button type="button" class="ch ${L.folder === f.uid ? 'on' : ''}" data-f="${f.uid}">${ic('folder')}${esc(f.name)}</button>`).join('')}<button type="button" class="ch" data-nf>${ic('plus')}${tr("klasor")}</button></div>` : '')
       + (L.tab === 'trash' && rows.length ? `<p class="note">${tr("silinen_tahtalar_30_gun_sonra_kalici")}</p>` : '')
-      + (rows.length ? `<div class="gr">${rows.map(r => `<div class="cd"><button type="button" class="op" data-u="${r.uid}">${r.kind === 'session' ? '' : `<canvas data-t="${r.uid}" data-l="${r.lv || r.rev}"></canvas>`}<span class="nm" style="display:block"><b>${esc(r.name)}</b><small>${small(r)}</small></span></button>${!mine && L.tab !== 'lib' ? '' : `<button type="button" class="ib" data-m="${r.uid}" aria-label="${tr("secenekleri", esc(r.name))}">${ic('more')}</button>`}</div>`).join('')}</div>` : `<div class="emp">${empty}</div>`);
+      + (rows.length ? `<div class="gr">${rows.map(r => `<div class="cd"><button type="button" class="op" data-u="${r.uid}">${r.kind === 'session' || r.kind === 'match' ? '' : `<canvas data-t="${r.uid}" data-l="${r.lv || r.rev}"></canvas>`}<span class="nm" style="display:block"><b>${esc(r.name)}</b><small>${small(r)}</small></span></button>${!mine && L.tab !== 'lib' ? '' : `<button type="button" class="ib" data-m="${r.uid}" aria-label="${tr("secenekleri", esc(r.name))}">${ic('more')}</button>`}</div>`).join('')}</div>` : `<div class="emp">${empty}</div>`);
     // Kayıt durumu gibi küçük değişikliklerde kartlar yerinde güncellenir; liste yeniden kurulursa o anki dokunuş boşa gider.
     if (box._h === html) return; box._h = html; const tp = document.createElement('template'); tp.innerHTML = html;
     const ids = x => $$('[data-u],[data-f]', x).map(e => e.dataset.u || 'f' + e.dataset.f + e.className + e.textContent).join();
@@ -158,11 +159,13 @@
     onTap($('.top'), '[data-a]', b => topAct(b.dataset.a)); if (!ro) onTap($('.tl'), '[data-tool]', b => setTool(b.dataset.tool)); onTap($('.sb'), '[data-s]', b => subAct(b.dataset.s));
     E.ro_ = new ResizeObserver(size); E.ro_.observe($('.cv')); bind(E.cv); size(); bars(); tools3(); if (pen.d3 && E.doc.pitch.type !== 'photo') enter3();
   }
-  function closeEditor() { if (!E) return; stop(); finishPoly(true); E.ro_.disconnect(); leave3(); E = null; closeSheet(); PL.open() ? PL.render() : renderList(); }
-  const goBack = () => { if (history.state && (history.state.ed || history.state.se)) history.back(); else if (E) closeEditor(); else PL.close(); };
-  addEventListener('popstate', () => { if (SHOW && !sheetEl) { SHOW.close(); history.pushState(E ? { ed: 1 } : PL.open() ? { se: 1 } : {}, ''); return; } if (!E && !PL.open()) return; if (sheetEl) { closeSheet(); history.pushState(E ? { ed: 1 } : { se: 1 }, ''); return; } E ? closeEditor() : PL.close(); });
+  function closeEditor() { if (!E) return; stop(); finishPoly(true); E.ro_.disconnect(); leave3(); E = null; closeSheet(); SUB() ? SUB().render() : renderList(); }
+  /** Tahtayı listeye dönmeden kapatır; yerine maç ekranı açılacak. */
+  function leave() { if (!E) return; stop(); finishPoly(true); E.ro_.disconnect(); leave3(); E = null; history.replaceState({ se: 1 }, ''); }
+  const goBack = () => { if (history.state && (history.state.ed || history.state.se)) history.back(); else if (E) closeEditor(); else if (SUB()) SUB().close(); };
+  addEventListener('popstate', () => { if (SHOW && !sheetEl) { SHOW.close(); history.pushState(E ? { ed: 1 } : SUB() ? { se: 1 } : {}, ''); return; } if (!E && !SUB()) return; if (sheetEl) { closeSheet(); history.pushState(E ? { ed: 1 } : { se: 1 }, ''); return; } E ? closeEditor() : SUB().close(); });
   /** Uygulamadaki geri tuşu: işlendi ise true. */
-  window.bttBack = () => { const v = $('.vd'); if (v) { v.remove(); return true; } if (sheetEl) { closeSheet(); return true; } if (SHOW) { SHOW.close(); return true; } if (E || PL.open()) { goBack(); return true; } return false; };
+  window.bttBack = () => { const v = $('.vd'); if (v) { v.remove(); return true; } if (sheetEl) { closeSheet(); return true; } if (SHOW) { SHOW.close(); return true; } if (E || SUB()) { goBack(); return true; } return false; };
 
   function size() { if (!E) return; const b = E.cv.parentNode.getBoundingClientRect(), k = Math.min(2.5, devicePixelRatio || 1); E.W = b.width; E.H = b.height; E.k = k; E.cv.width = Math.round(b.width * k); E.cv.height = Math.round(b.height * k); if (E.d3 && E.d3.size(E.W, E.H)) E.d3.view(E.v3, false, eyeId()); cam(); draw(); }
   let raf = 0; const paint = () => { if (E && !raf) raf = requestAnimationFrame(draw); };
@@ -269,8 +272,8 @@
         else if (cur && cur.lv !== E.rec.lv && !E.queued && !E.G && !E.poly) { const nd = T.normalize(T.clone(cur.data)); T.setFrame(nd, E.doc.fi || 0); const s = JSON.stringify(nd); E.rec = cur; if (s !== E.snap) { stop(); E.undo.push(E.snap); E.snap = s; E.redo = []; revert(); E.sel.clear(); cam(); bars(); paint(); toast(tr("diger_penceredeki_son_hali_yuklendi")); } }
       }
       title();
-    } else if (!E && PL.open()) PL.event(e);
-    else if (!E && S.me && $('.ls') && e.sync) { clearTimeout(listT); listT = setTimeout(() => { if (!E && !PL.open() && $('[data-list]')) fillList(); }, 80); }      // eşitlemede çok kayıt art arda gelir
+    } else if (!E && SUB()) SUB().event(e);
+    else if (!E && S.me && $('.ls') && e.sync) { clearTimeout(listT); listT = setTimeout(() => { if (!E && !SUB() && $('[data-list]')) fillList(); }, 80); }      // eşitlemede çok kayıt art arda gelir
     else if (!E && S.me && $('.ls')) { if (!$('[data-list]')) renderList(); else fillList(); }
   });
 
@@ -306,7 +309,7 @@
   function topAct(a) {
     if (a === 'back') return goBack(); if (a === 'undo') return step(E.undo, E.redo); if (a === 'redo') return step(E.redo, E.undo);
     if (a === 'copyro') return copyRec(E.rec, { folder: null }).then(r => { openEditor(r); toast(tr("kopya_senin_tahtalarina_eklendi")); });
-    if (a === 'share') { if (E.play) { stop(); timelineIf(); paint(); } return OUT.boardMenu(E.rec, E.doc, { ro: E.ro, present: presentHere, d3: () => presentHere(true), match: m => { if (E.ro || !E) return; E.doc.match = m; commit(); } }); }
+    if (a === 'share') { if (E.play) { stop(); timelineIf(); paint(); } return OUT.boardMenu(E.rec, E.doc, { ro: E.ro, present: presentHere, d3: () => presentHere(true), match: m => { if (E.ro || !E) return; E.doc.match = m; commit(); }, play: !E.ro && !SUB() && (() => MD.fromBoard(E.doc)) }); }
     if (E.ro) return; const rename = () => ask(tr("tahta_adi"), tr("ad"), E.rec.name, n => save({ name: n })); if (a === 'name') return rename();
     stop(); menu(E.rec.name, [['text', tr("adini_degistir"), rename], ['copy', tr("kopyasini_cikar"), () => copyRec({ ...E.rec, data: E.doc }).then(() => toast(tr("kopya_olusturuldu")))], ['folder', tr("klasore_tasi"), () => moveSheet(E.rec, u => save({ folder: u }))], ['star', tr("sablon_olarak_sakla"), () => copyRec({ ...E.rec, data: E.doc }, { name: E.rec.name, tpl: true, folder: null }).then(() => toast(tr("sablonlara_eklendi")))],
       ['info', tr("calisma_bilgileri_ve_notlar"), () => PL.metaSheet(E.doc.meta, m => { if (m) E.doc.meta = m; else delete E.doc.meta; commit(); toast(tr("bilgiler_kaydedildi")); })], ['video', 'YouTube videosu', () => OUT.yt(E.doc, commit)], E.rec.kind === 'board' && ['book', tr("kutuphaneye_ekle"), () => PL.publish({ ...E.rec, data: E.doc })],
@@ -635,8 +638,11 @@
   // ---------- Seanslar ve kütüphane (taktik-plan.js) ----------
   const SH = window.bttShow; SH.logo.then(() => paint()); SH.setSource(uid => ST.photo(uid));
   const OUT = window.bttOut({ T, ST, S, $, $$, esc, ic, toast, sheet, closeSheet, menu, fail, seg, on, say, app, photo, photoReady });
-  const CLUB = window.bttClubUi({ T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app, paint: () => paint(), list: () => { if (!E && !PL.open()) renderList(); } });
+  const CLUB = window.bttClubUi({ T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app, paint: () => paint(), list: () => { if (!E && !SUB()) renderList(); } });
   const PL = window.bttPlan({ out: OUT, present, T, ST, S, L, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, thumb, openEditor, renderList, fillList, newSheet, copyRec, trash, goBack, app, stateText, recs, byDate, when });
+  const MD = window.bttMatchDay({ out: OUT, T, ST, S, L, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, openEditor, renderList, trash, goBack, leave, app, stateText, recs, byDate });
+  /** Listenin üstünde açık duran ekran: seans ya da maç. */
+  const SUB = () => MD.open() ? MD : PL.open() ? PL : null;
 
   // ---------- Başlat ----------
   history.replaceState({}, '');

@@ -75,7 +75,7 @@ test('Numarası olmayan ya da 0 olan oyuncu sıradaki numarayı alır; gerçek n
   const old = T.clone(d); [...old.items, ...old.bench.a].forEach(q => { q.no = 0; delete q.an; }); const fixed = T.normalize(old); assert.deepEqual([...players(fixed, 'a'), ...fixed.bench.a].map(q => q.no), Array.from({ length: 14 }, (_, i) => i + 1));
   const blank = T.normalize({ items: [{ id: 'x', t: 'p', team: 'a', x: 1, y: 1, no: null, name: 'Ali' }] }); assert.equal(blank.items[0].no, null); // hocanın bilerek sildiği numara geri gelmez
 });
-require('../www/js/orders.js'); require('../www/js/plays.js');
+require('../www/js/orders.js'); require('../www/js/plays.js'); require('../www/js/match.js');
 const squad = () => { const d = T.newDoc(); T.applyFormation(d, 'a', '4-3-3', 'full'); T.applyFormation(d, 'b', '4-4-2', 'full'); d.items.push({ id: 'top', t: 'e', k: 'ball', x: 0, y: 0 }); return d; };
 test('Komut: pas topu arkadaşa götürür, koşu oyuncuyu hedefe; komut kalkınca oyuncu yerinde kalır', () => {
   const d = squad(), [a, b] = [10, 7].map(n => players(d, 'a').find(p => p.no === n)); T.giveBall(d, a.id, 0); assert(T.ballOf(d, a.id, 0)); T.giveOrders(d, [{ id: a.id, k: 'pass', tg: b.id }, { id: b.id, k: 'run', to: [60, 30] }]); T.syncFrames(d);
@@ -92,5 +92,23 @@ test('Komut: takım komutu kaleciyi oynatmaz ve kimseyi sahadan çıkarmaz', () 
 });
 test('Hazır hareketler: hepsi geçerli tahta, topu oynayan her komutta top gerçekten o oyuncuda', () => {
   assert.equal(T.PLAYS.length, 9); for (const p of T.PLAYS) { const d = p.make(), n = T.normalize(T.clone(d)); assert.deepEqual(T.normalize(T.clone(n)), n, p.k); assert(n.frames.length > 2, p.k); n.frames.forEach((f, k) => (f.c || []).forEach(o => { const K = T.ORDERS[o.k]; assert(K, p.k); if (o.tg) assert(n.items.some(i => i.id === o.tg), p.k); if (K.ball) assert(T.ballOf(n, o.id, k - 1), `${p.k}: adım ${k} ${T.orderText(n, o)}`); })); }
+});
+const M = T.MATCH, mt = o => M.norm({ opp: 'Rakip', len: 45, n: 2, sq: Array.from({ length: 14 }, (_, i) => ({ id: 's' + (i + 1), pid: i + 1, no: i + 1, name: 'O' + (i + 1), gk: !i, s: i < 11 })), ...o });
+test('Maç saati: uygulama kapansa da sürer; duraklatma, düzeltme, devre ve uzatma dakikaları', () => {
+  const m = mt(), t0 = 1e12; assert.equal(M.phase(m), 'wait'); M.start(m, t0); assert.equal(M.secs(m, 0, t0 + 600e3), 600); const again = M.norm(JSON.parse(JSON.stringify(m))); assert.equal(M.secs(again, 0, t0 + 600e3), 600);
+  M.pause(m, t0 + 600e3); assert.equal(M.secs(m, 0, t0 + 900e3), 600); assert.equal(M.phase(m), 'pause'); M.start(m, t0 + 900e3); M.shift(m, 60, t0 + 900e3); assert.equal(M.secs(m, 0, t0 + 900e3), 660); M.shift(m, -9999, t0 + 900e3); assert.equal(M.secs(m, 0, t0 + 900e3), 0);
+  assert.equal(M.minute(m, 0, 0), '1'); assert.equal(M.minute(m, 0, 44 * 60 + 59), '45'); assert.equal(M.minute(m, 0, 46 * 60), '45+2'); assert.equal(M.minute(m, 1, 0), '46'); assert.equal(M.minute(m, 1, 47 * 60), '90+3'); assert.equal(M.minute(m, 2, 0), '91'); assert.equal(M.minute(m, 3, 0), '106');
+  M.endHalf(m, t0 + 2e6); M.start(m, t0 + 3e6); for (const [h, s] of [[0, 0], [0, 2640], [0, 2760], [1, 0], [1, 2820]]) assert.deepEqual(M.parse(m, M.minute(m, h, s)), { h, s }); for (const x of ['', 'abc', '0', '44+2']) assert.equal(M.parse(m, x), null);
+});
+test('Maç: skor, süre, kart ve değişiklik olaylardan hesaplanır; olay silinince düzelir; çıkan yeniden girebilir', () => {
+  const m = mt({ per: [{ acc: 2700, end: 1 }, { acc: 2700, end: 1 }], done: true }); m.ev = M.norm({ ...m, ev: [{ k: 'goal', t: 'a', h: 0, s: 60, p: 's9', q: 's10' }, { k: 'own', t: 'b', h: 0, s: 90 }, { k: 'own', t: 'a', h: 0, s: 95, p: 's4' }, { k: 'goal', t: 'b', h: 1, s: 5 }, { k: 'sub', t: 'a', h: 1, s: 0, p: 's9', q: 's12' }, { k: 'sub', t: 'a', h: 1, s: 900, p: 's12', q: 's9' }, { k: 'yellow', t: 'a', h: 0, s: 5, p: 's5' }, { k: 'y2', t: 'a', h: 1, s: 600, p: 's5' }, { k: 'uydurma' }, null] }).ev;
+  assert.equal(m.ev.length, 8); assert.deepEqual(M.score(m), { a: 2, b: 2 }); let s = M.stats(m); assert.equal(s.get('s9').sec, 2700 + 1800); assert.equal(s.get('s12').sec, 900); assert.equal(s.get('s1').sec, 5400); assert.equal(s.get('s13').sec, 0); assert.equal(s.get('s5').sec, 3300); assert(!s.get('s5').on && s.get('s5').red); assert.equal(s.get('s10').as, 1);
+  m.ev = m.ev.filter(e => e.k !== 'y2'); s = M.stats(m); assert(s.get('s5').on); assert.equal(s.get('s5').sec, 5400); const l = M.season([m, m]); assert.equal(l.find(p => p.name === 'O9').goal, 2); assert.equal(l.find(p => p.name === 'O1').sec, 10800); assert(!l.some(p => p.name === 'O13'));
+});
+test('Maç tahtası: giren çıkanın yerine geçer, atılan iner; geri alınca eski hâline döner; kimse iki yerde olmaz', () => {
+  const d = T.newDoc(); T.applyFormation(d, 'a', '4-3-3', 'half'); for (let i = 1; i <= 11; i++) T.placePlayer(d, 'a', { id: i, name: 'O' + i, no: i, pos: i === 1 ? 'goalkeeper' : null }); for (let i = 12; i <= 14; i++) d.bench.a.push(T.person({ pid: i, no: i, name: 'O' + i }));
+  const sq = M.squadOf(d), id = n => sq.find(p => p.no === n).id, m = mt({ sq, per: [{ acc: 600, run: null }] }), on = () => players(d, 'a').map(p => p.no).sort((a, b) => a - b).join(), at = n => { const p = players(d, 'a').find(x => x.no === n); return [p.x, p.y]; }, all = () => assert.equal(new Set([...players(d, 'a'), ...d.bench.a].map(p => p.pid)).size, 14); assert.equal(sq.length, 14); assert.equal(M.lineup(d, m), false);
+  const spot = at(9), four = at(4), full = on(); m.ev = [{ id: 'x', k: 'sub', t: 'a', h: 0, s: 60, p: id(9), q: id(12) }]; assert(M.lineup(d, m)); assert.deepEqual(at(12), spot); all(); m.ev.push({ id: 'y', k: 'sub', t: 'a', h: 0, s: 90, p: id(12), q: id(13) }); M.lineup(d, m); assert.deepEqual(at(13), spot); all();
+  m.ev.push({ id: 'z', k: 'red', t: 'a', h: 0, s: 99, p: id(4) }); M.lineup(d, m); assert.equal(players(d, 'a').length, 10); all(); while (m.ev.length) { m.ev.pop(); M.lineup(d, m); all(); } assert.equal(on(), full); assert.deepEqual(at(9), spot); assert.deepEqual(at(4), four); assert.equal(M.lineup(d, m), false);
 });
 console.log(`\nToplam: ${n}  Geçti: ${n}`);
