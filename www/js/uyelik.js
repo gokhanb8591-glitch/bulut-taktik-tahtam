@@ -1,6 +1,6 @@
 /* Üyelik ve lisans: giriş, üyelik, e-posta kodu, profil formu ve KVKK onayı, ücretsiz deneme, süre dolunca kilit ekranı, hesap.
  * WebFabrik merkezine bağlanır (adres ve uygulamanın kısa adı js/maker.js içinde: api ve slug). Lisans kişiye verilir; kulübe değil.
- * Tahtalar bu dosyadan etkilenmez: yine yalnız cihazda durur. Bağlantı yokken, süresi dolmamış deneme ya da lisansla uygulama açılır. */
+ * Tahtaların hesaba yedeklenmesi sync.js dosyasındadır. Bağlantı yokken, süresi dolmamış deneme ya da lisansla uygulama açılır. */
 (function (root) {
   'use strict';
   const MK = root.BTT_MAKER || {}, BASE = root.BTT_API || MK.api || '', SLUG = MK.slug || '', KEY = 'btt_uyelik_v1', HOUR = 36e5, DAY = 864e5;
@@ -15,12 +15,17 @@
   const device = () => { let d = localStorage.getItem('btt_cihaz'); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('btt_cihaz', d); } return { id: d, name: (navigator.userAgent.match(/\(([^)]+)\)/) || ['', 'Telefon'])[1].slice(0, 100) }; };
 
   // ---------- Sunucu ----------
-  async function call(method, path, body) {
+  async function call(method, path, body, o = {}) {
     let r, j = null; const h = { 'Content-Type': 'application/json' }, sent = S.token; if (sent) { h.Authorization = 'Bearer ' + sent; h['X-WF-Token'] = sent; }
-    try { r = await fetch(BASE + '/v1' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); } catch (_) { const e = new Error(tr("uy_baglanti_yok")); e.net = true; throw e; }
-    try { j = await r.json(); } catch (_) {}
+    try { r = await fetch(BASE + (o.root || '/v1') + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: o.ms ? AbortSignal.timeout(o.ms) : undefined }); } catch (_) { const e = new Error(tr("uy_baglanti_yok")); e.net = true; throw e; }
+    try { j = await r.json(); } catch (_) { if (r.ok) { const e = new Error(tr("uy_baglanti_yok")); e.net = true; throw e; } }
     if (!r.ok || !j || !j.ok) { const e = new Error(j && j.hata && j.hata.mesaj ? j.hata.mesaj : tr("uy_sunucu_hatasi", r.status)); e.status = r.status; e.code = j && j.hata && j.hata.kod; if (r.status === 401 && sent && S.token === sent) { S.token = null; S.access = null; save(); } throw e; }
     return j;
+  }
+  /** Eşitleme uçları. Açık olan kayıtlar başka hesabınsa istek gitmez; oturum kapandıysa giriş ekranı gelir. */
+  async function api(method, path, body) {
+    if (!S.token || !S.user || root.bttStore.uid() !== S.user.id) { const e = new Error(tr("uy_baglanti_yok")); e.net = true; throw e; }
+    try { return await call(method, path, body, { root: '/btt/v1', ms: 90000 }); } catch (e) { if (e.status === 401 && !S.token && !box) { entered = false; login(e.message); } throw e; }
   }
   const signIn = j => { S.token = j.token; S.user = j.user; S.access = null; S.denied = null; save(); };
   /** Sunucudan güncel durumu alır. Şartlar tamamsa ve deneme hiç başlamadıysa ücretsiz deneme burada başlar. */
@@ -115,8 +120,10 @@
     return open() ? enter() : lock();
   }
   function enter() {
+    if (!pass && root.bttStore.uid() !== S.user.id) return location.reload();      // başka hesapla girildi: onun kayıtları açılır
     hide(); const st = state(), a = S.access, first = !entered; entered = true; if (pass) { pass(); pass = null; }
     clearTimeout(timer); const end = st === 'licensed' ? a.licEnd : a.trialEnd; timer = setTimeout(recheck, Math.min(Math.max(end - Date.now(), 0) + 1500, 2e9));
+    if (first && root.bttSync) root.bttSync.kick();
     if (first) { const left = end - Date.now(); if (st === 'trial') toast(tr("uy_deneme_suruyor", when(end))); else if (left < 7 * DAY) toast(tr("uy_lisans_bitiyor", Math.max(1, Math.ceil(left / DAY)))); }
   }
   /** Süre dolunca ya da uygulamaya geri dönülünce durum yeniden sorulur; kapandıysa kilit ekranı gelir. */
@@ -131,7 +138,7 @@
     const line = st === 'licensed' ? tr("uy_lisansli_bitis", day(a.licEnd)) : st === 'trial' ? tr("uy_deneme_bitis", when(a.trialEnd)) : tr("uy_kapali");
     const s = shell(tr("uy_hesap_baslik"), '', `<dl class="uy-dl"><dt>${tr("uy_ad_soyad")}</dt><dd>${esc(S.user.name)}</dd><dt>${tr("uy_e_posta")}</dt><dd>${esc(S.user.email)}</dd><dt>${tr("uy_kulup")}</dt><dd>${esc(S.user.club)}</dd><dt>${tr("uy_durum")}</dt><dd>${esc(line)}</dd></dl><button type="button" class="btn" data-close>${tr("uy_kapat")}</button><button type="button" class="btn g" data-out>${tr("uy_cikis_yap")}</button><button type="button" class="btn d" data-del>${tr("uy_hesabi_sil")}</button>`);
     on(s, 'close', hide); on(s, 'out', () => { entered = false; signOut(); });
-    on(s, 'del', () => { const d = shell(tr("uy_hesabi_sil"), tr("uy_silme_notu"), `${passF(tr("uy_sifre"), 'current-password')}<button type="submit" class="btn d">${tr("uy_hesabi_kalici_sil")}</button>${link('back', tr("uy_vazgec"))}`, (o, fail) => { if (!o.password) return fail(tr("uy_sifreni_yaz")); return call('DELETE', '/me', { password: o.password }).then(() => { entered = false; S.token = null; S.user = null; S.access = null; save(); login(); toast(tr("uy_hesap_silindi")); }); }); on(d, 'back', account); });
+    on(s, 'del', () => { const d = shell(tr("uy_hesabi_sil"), tr("uy_silme_notu"), `${passF(tr("uy_sifre"), 'current-password')}<button type="submit" class="btn d">${tr("uy_hesabi_kalici_sil")}</button>${link('back', tr("uy_vazgec"))}`, (o, fail) => { if (!o.password) return fail(tr("uy_sifreni_yaz")); return call('DELETE', '/me', { password: o.password }).then(async () => { await root.bttSync.forget().catch(() => {}); entered = false; S.token = null; S.user = null; S.access = null; save(); login(); toast(tr("uy_hesap_silindi")); }); }); on(d, 'back', account); });
   }
-  root.bttUye = { gate, account, enabled: () => !off, blocking: () => !!box, state, back: () => { if (!box) return false; if (entered && $('[data-close]', box)) { hide(); return true; } return false; } };
+  root.bttUye = { api, open, uid: () => off || !S.user ? null : S.user.id, email: () => S.user ? S.user.email : '', gate, account, enabled: () => !off, blocking: () => !!box, state, back: () => { if (!box) return false; if (entered && $('[data-close]', box)) { hide(); return true; } return false; } };
 })(window);

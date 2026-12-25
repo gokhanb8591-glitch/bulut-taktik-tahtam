@@ -78,7 +78,7 @@
     if (L.tab === 'trash') return [...S.items.values()].filter(r => KIND[r.kind] && r.deleted && m(r)).sort((x, y) => y.deleted - x.deleted);
     return recs('board').filter(m).filter(r => !r.deleted && !!r.tpl === (L.tab === 'tpl') && (L.tab === 'tpl' || !L.folder || r.folder === L.folder)).sort(byDate);
   }
-  const stateText = () => S.state === 'error' ? (S.message || tr("cihaza_kaydedilemedi_2")) : tr("tum_tahtalar_bu_cihazda_kayitli");
+  const stateText = () => S.state === 'error' ? (S.message || tr("cihaza_kaydedilemedi_2")) : window.bttSync.text();
   const NEW = { boards: tr("yeni_tahta"), tpl: tr("yeni_tahta"), ses: tr("yeni_seans"), lib: tr("calisma_ekle_2") };
   function renderList() {
     if (E || PL.open()) return; const tabs = [['boards', tr("tahtalar")], ['ses', tr("seanslar")], ['lib', tr("kutuphane")], ['tpl', tr("sablonlar")], ['trash', tr("cop_kutusu")]].filter(Boolean);
@@ -91,7 +91,7 @@
   }
   function fillList() {
     const box = $('[data-list]'); if (!box) return; const rows = shown(), fs = folders();
-    $('.lh .dot').className = 'dot ' + S.state;
+    $('.lh .dot').className = 'dot ' + window.bttSync.dot();
     $('[data-warn]').innerHTML = S.memory ? `<div class="warn">${tr("bu_cihaz_kayda_izin_vermiyor_uygulamayi")}</div>` : S.state === 'error' ? `<div class="warn">${esc(S.message)}</div>` : '';
     if (L.tab === 'ses') return PL.fillSessions(box, rows);
     const empty = { lib: PL.filtered() || L.q ? tr("aramana_uyan_calisma_yok") : tr("kutuphane_bos_sik_kullandigin_calismalari_bi"), boards: L.q ? tr("aramana_uyan_tahta_yok") : L.folder ? tr("bu_klasorde_tahta_yok") : tr("henuz_tahtan_yok_yeni_tahta_ile"), tpl: tr("sablon_yok_bir_tahtanin_menusunden_sablon"), trash: tr("cop_kutusu_bos_silinen_tahtalar_burada") }[L.tab];
@@ -252,7 +252,9 @@
     const e = E; if (e.ro) return; e.extra = { ...e.extra, ...extra }; if (e.queued) return; e.queued = true;
     e.chain = e.chain.then(async () => { e.queued = false; const x = e.extra; e.extra = null; const r = await ST.put(e.rec.uid, { data: JSON.parse(e.snap), ...x }, e.rec.lv); e.rec = r.rec; if (r.forked) toast(tr("tahta_baska_yerde_de_degisti_senin")); if (E === e) title(); }).catch(() => toast(tr("cihaza_kaydedilemedi_telefonda_bos_yer_oldug")));
   }
+  let listT = 0;
   ST.on(e => {
+    if (e.status) return;
     if (e.conflict && (!E || E.rec.uid !== e.uid)) toast(tr("bir_tahta_iki_pencerede_degismisti_ikisi"));
     if (E && !E.ro) {
       if (e.uid === E.rec.uid && (e.remote || e.conflict)) {
@@ -262,11 +264,12 @@
       }
       title();
     } else if (!E && PL.open()) PL.event(e);
+    else if (!E && S.me && $('.ls') && e.sync) { clearTimeout(listT); listT = setTimeout(() => { if (!E && !PL.open() && $('[data-list]')) fillList(); }, 80); }      // eşitlemede çok kayıt art arda gelir
     else if (!E && S.me && $('.ls')) { if (!$('[data-list]')) renderList(); else fillList(); }
   });
 
   // ---------- Çubuklar ----------
-  function title() { const r = E.rec, n = $('.top .nm b'); if (!n) return; n.textContent = r.name; const d = $('.top .dot'); d.className = 'dot ' + S.state; d.hidden = E.ro; d.title = stateText(); }
+  function title() { const r = E.rec, n = $('.top .nm b'); if (!n) return; n.textContent = r.name; const d = $('.top .dot'); d.className = 'dot ' + window.bttSync.dot(); d.hidden = E.ro; d.title = stateText(); }
   const TOOLS = [['sel', tr("sec"), 'sel'], ['draw', tr("ciz"), 'draw'], ['equip', tr("malzeme"), 'equip'], ['anim', tr("hareket"), 'anim'], ['form', tr("dizilis"), 'form'], ['squad', tr("kadro"), 'squad'], ['pitch', tr("saha"), 'pitch']];
   function bars() {
     title(); benchBar(); const sb = $('.sb'); ytBadge(); if (E.ro) { timeline(); return; } badge();
@@ -541,7 +544,8 @@
 
   // ---------- Başlat ----------
   history.replaceState({}, '');
-  ST.start().then(() => window.bttUye.gate()).then(() => CLUB.load()).then(() => S.club ? renderList() : CLUB.setup(renderList)).catch(e => {
+  const home = () => { renderList(); if (ST.foreign()) toast(tr("ye_baska_hesap")); CLUB.offer(); };
+  window.bttUye.gate().then(() => ST.start(window.bttUye.uid())).then(() => window.bttSync.begin()).then(() => CLUB.load()).then(() => S.club ? home() : CLUB.setup(home)).catch(e => {
     app.innerHTML = `<div class="tk-msg"><b>${tr("uygulama_acilamadi")}</b><p>${esc(e.message || tr("cihazdaki_kayitlar_okunamadi"))}</p><button type="button" class="btn" data-re>${tr("yeniden_dene")}</button></div>`;
     $('[data-re]').onclick = () => location.reload();
   });
