@@ -2,7 +2,7 @@
 window.bttClubUi = u => {
   'use strict';
   const { T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app } = u;
-  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.4.0';
+  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.4.1';
   const COLORS = ['#D62828', '#E85D04', '#F4B400', '#FFD43B', '#1B9E5A', '#0B6E4F', '#16C7D9', '#1D5FD6', '#0B2B5C', '#6A3FB5', '#C2185B', '#7A1F2B', '#111820', '#5F6B73', '#FFFFFF'];
   const POS = [['goalkeeper', tr("kaleci")], ['defender', tr("defans")], ['midfielder', tr("orta_saha")], ['forward', tr("forvet")]], posName = k => (POS.find(p => p[0] === k) || ['', ''])[1];
   const hex = v => { v = String(v || '').trim().toUpperCase(); if (/^[0-9A-F]{6}$/.test(v)) v = '#' + v; return /^#[0-9A-F]{6}$/.test(v) ? v : null; };

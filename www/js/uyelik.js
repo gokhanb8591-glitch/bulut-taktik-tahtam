@@ -64,11 +64,16 @@
     if (note) $('[data-note]', box).classList.add('er');
     const em = () => $('[data-k=email]', a.f).value.trim(); on(a, 'signup', () => signup(em())); on(a, 'forgot', () => forgot(em()));
   }
+  /** Deneme süresi merkezden saat olarak gelir; ekranda hafta, gün ya da saat diye yazılır. */
+  const span = h => h % 168 === 0 ? tr("uy_hafta", h / 168) : h % 24 === 0 ? tr("uy_gun", h / 24) : tr("uy_saat", h);
+  const trialText = a => tr("uy_uyelik_notu", span((a && a.trialHours) || 168));
   function signup(email) {
-    const a = shell(tr("uy_uye_ol"), tr("uy_uyelik_notu", (S.app && S.app.trialHours) || 24), `${mailF(email)}${passF(tr("uy_sifre_belirle"), 'new-password')}<button type="submit" class="btn">${tr("uy_uye_ol")}</button>${link('login', tr("uy_hesap_baslik_var"))}`, (o, fail) => {
+    const a = shell(tr("uy_uye_ol"), trialText(S.app), `${mailF(email)}${passF(tr("uy_sifre_belirle"), 'new-password')}<button type="submit" class="btn">${tr("uy_uye_ol")}</button>${link('login', tr("uy_hesap_baslik_var"))}`, (o, fail) => {
       if (!mailOk(o.email)) return fail(tr("uy_e_posta_gecersiz")); if (o.password.length < 8) return fail(tr("uy_sifre_kisa"));
       return call('POST', '/auth/register', { email: o.email, password: o.password, app: SLUG, device: device() }).then(j => { signIn(j); verify(j.codeSent === false ? tr("uy_kod_gonderilemedi") : ''); });
     });
+    // Süre merkezde değişmiş olabilir: söz verilen süre, denemenin gerçek süresidir.
+    const was = trialText(S.app); call('GET', '/apps/' + SLUG).then(j => { const n = $('[data-note]', box); if (n && n.textContent === was) n.textContent = trialText(j.app); }).catch(() => {});
     on(a, 'login', () => login('', $('[data-k=email]', a.f).value.trim()));
   }
   function forgot(email) {

@@ -78,7 +78,7 @@ Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır
 Uygulama açılışta WebFabrik merkezine bağlanır (`www/js/uyelik.js`; adres ve kısa ad `www/js/maker.js` içinde).
 
 - Giriş ya da üyelik (e-posta + şifre), e-posta kodu, üyelik formu (ad soyad, kulüp, şehir; görev ve telefon isteğe bağlı) ve KVKK onayı.
-- Form tamamlanınca ücretsiz deneme başlar (süre merkezde ayarlanır, 24 saat). Süre dolunca kilit ekranı gelir; lisans yönetim uygulamasından açılır.
+- Form tamamlanınca ücretsiz deneme başlar (1 hafta; süre merkezde ayarlanır: WebFabrik Yönetim > Uygulamalar > Düzenle > "Ücretsiz deneme süresi (saat)" = 168). Süre dolunca kilit ekranı gelir; lisans yönetim uygulamasından açılır.
 - Lisans kişiye verilir. Aynı telefonda ikinci hesap yeni deneme alamaz. Bağlantı yokken süresi dolmamış deneme ya da lisansla uygulama açılır.
 - Mağaza üzerinden satın alma ve Google ile giriş henüz yok.
 - `maker.js` içinde `api` boş bırakılırsa uygulama üyeliksiz çalışır. Test: `tests/uyelik.cjs`.
