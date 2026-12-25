@@ -2,7 +2,7 @@
 window.bttClubUi = u => {
   'use strict';
   const { T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app } = u;
-  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.1.0';
+  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.5.0';
   const COLORS = ['#D62828', '#E85D04', '#F4B400', '#FFD43B', '#1B9E5A', '#0B6E4F', '#16C7D9', '#1D5FD6', '#0B2B5C', '#6A3FB5', '#C2185B', '#7A1F2B', '#111820', '#5F6B73', '#FFFFFF'];
   const POS = [['goalkeeper', tr("kaleci")], ['defender', tr("defans")], ['midfielder', tr("orta_saha")], ['forward', tr("forvet")]], posName = k => (POS.find(p => p[0] === k) || ['', ''])[1];
   const hex = v => { v = String(v || '').trim().toUpperCase(); if (/^[0-9A-F]{6}$/.test(v)) v = '#' + v; return /^#[0-9A-F]{6}$/.test(v) ? v : null; };
@@ -114,12 +114,45 @@ ${cur ? `<div class="rh"><h4>${esc(cur.name)}</h4><button type="button" class="i
     i.click();
   }
 
+  // ---------- Hesaba yedekleme ----------
+  const Y = window.bttSync; let clubAsked = false, offered = false, cloudEl = null;
+  Y.onNote(toast);
+  /** Onay ekranı: neyin nereye gittiği okunmadan yedekleme açılmaz. */
+  function consent() {
+    const s = sheet(tr("ye_ac_baslik"), `<p class="tx">${tr("ye_ac_metni")}</p><details class="lic"><summary>${tr("ye_kvkk_baslik")}</summary><p style="white-space:pre-line">${tr("ye_kvkk_metni", esc(MK.name || 'WebFabrik'), esc(MK.support || ''))}</p></details><label class="uy-ck"><input type="checkbox" data-ck><span>${tr("ye_onay")}</span></label>`, { footer: `<button type="button" class="btn g" data-x>${tr("ye_simdi_degil")}</button><button type="button" class="btn" data-ok>${tr("ye_ac")}</button>` });
+    $('[data-ok]', s).onclick = e => { if (!$('[data-ck]', s).checked) return toast(tr("ye_onay_gerekli")); const b = e.currentTarget; b.disabled = true; Y.enable().then(() => { closeSheet(); toast(tr("ye_acildi")); }, er => { b.disabled = false; fail(er); }); };
+  }
+  /** Yedek hiç sorulmadıysa bir kez sorulur; sonra kulüp menüsünden açılır. */
+  function offer() {
+    if (offered || Y.on() !== null || !Y.available() || localStorage.getItem('btt_yedek_soruldu') === String(window.bttUye.uid())) return;
+    if (document.querySelector('.bk') || !document.querySelector('.ls') || window.bttUye.blocking()) return; offered = true; localStorage.setItem('btt_yedek_soruldu', String(window.bttUye.uid())); consent();
+  }
+  function cloud() {
+    if (Y.on() !== true) { if (Y.available()) return consent(); return Y.probe().then(() => Y.on() === true ? cloud() : Y.available() ? consent() : toast(tr("ye_henuz_yok")), fail); }
+    const s = cloudEl = sheet(tr("ye_baslik"), `<p class="tx" data-yt>${esc(Y.text())}</p><p class="note">${tr("ye_aciklama", esc(window.bttUye.email()))}</p><button type="button" class="btn" data-now style="width:100%">${tr("ye_simdi")}</button><button type="button" class="mi" data-stop style="margin-top:14px">${ic('close')}<span>${tr("ye_durdur")}</span></button><button type="button" class="mi d" data-erase>${ic('del')}<span>${tr("ye_sil")}</span></button>`);
+    $('[data-now]', s).onclick = () => Y.run(true).catch(() => {});
+    $('[data-stop]', s).onclick = () => confirmBox(tr("ye_durdur"), tr("ye_durdur_notu"), tr("ye_durdur_dugme"), () => Y.disable(false).then(() => toast(tr("ye_durduruldu"))).catch(fail));
+    $('[data-erase]', s).onclick = () => confirmBox(tr("ye_sil"), tr("ye_sil_notu"), tr("sil"), () => Y.disable(true).then(() => toast(tr("ye_silindi"))).catch(fail));
+  }
+  /** Kulüp bilgisi iki telefonda farklı: hangisinin kalacağını üye seçer. Seçilene kadar bu telefondaki durur, hesaptaki de değişmez. */
+  function clubChoice() {
+    const c = Y.clash(); if (!c || clubAsked || document.querySelector('.bk') || !document.querySelector('.ls') || window.bttUye.blocking()) return; clubAsked = true;
+    const row = (k, x, t) => `<button type="button" class="mi" data-c="${k}"><span class="av big" style="background:${esc(x.c1)};color:${inkOn(x.c1)}">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : esc(initials(x.name))}</span><span><b>${esc(x.name)}</b><br><small>${t}</small></span></button>`;
+    const s = sheet(tr("ye_kulup_farkli"), `<p class="note">${tr("ye_kulup_farkli_notu")}</p>${row('theirs', c.body, tr("ye_hesaptaki"))}${row('mine', S.club, tr("ye_bu_telefondaki"))}`);
+    on(s, 'c', v => { closeSheet(); Y.resolveClub(v === 'mine').catch(() => {}); });
+  }
+  ST.on(e => {
+    if (e.club && e.sync) load().then(() => { u.list(); u.paint(); });
+    if (cloudEl && cloudEl.isConnected && e.status) $('[data-yt]', cloudEl).textContent = Y.text();
+    if (e.backup) offer(); if (Y.clash()) clubChoice();
+  });
+
   // ---------- Hakkında ----------
   const MIT = 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
   function about() {
     sheet(tr("hakkinda"), `<div class="ab"><img src="img/logo.png" alt="" width="96" height="96"><b>${APP}</b><small>${tr("surum", VERSION)}</small></div><p class="tx">${tr("antrenorler_icin_taktik_tahtasi_dizilis_cizi")}</p><p class="note">${tr("telefonu_degistirmeden_ya_da_uygulamayi_silm")}</p><h4>${tr("acik_kaynak_lisanslari")}</h4><p class="note"><b>${tr("three_js")}</b> ${tr("copyright_2010_2026_three_js_authors")}<br><b>${tr("capacitor")}</b> ${tr("copyright_2017_present_drifty_co_mit")}</p><details class="lic"><summary>${tr("mit_lisans_metni")}</summary><p>${esc(MIT)}</p></details>${maker()}`);
   }
 
-  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())]].concat(window.bttUye.enabled() ? [['squad', tr("uy_hesap_baslik"), () => window.bttUye.account()]] : [], [['info', tr("hakkinda"), about]]));
-  return { load, badge, setup, menu: open, roster, edit, about, maker };
+  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], window.bttUye.enabled() && ['restore', tr("ye_baslik"), cloud], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())]].concat(window.bttUye.enabled() ? [['squad', tr("uy_hesap_baslik"), () => window.bttUye.account()]] : [], [['info', tr("hakkinda"), about]]));
+  return { offer, load, badge, setup, menu: open, roster, edit, about, maker };
 };

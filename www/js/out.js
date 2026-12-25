@@ -135,6 +135,22 @@ window.bttOut = u => {
     return toBlob(c, 'image/png');
   }
 
+  // ---------- Maç raporu ----------
+  /** Maç sonu görseli: skor, goller, değişiklikler, oynanan dakikalar ve kartlar. */
+  function matchReport(m, r) { busy(tr("mg_rapor_hazirlaniyor")); report(m, r).then(b => give(b, fileName('mac-raporu-' + m.opp, 'png'), null)).catch(e => { closeSheet(); fail(e); }); }
+  async function report(m, r) {
+    const W = 1080, P = 54, lg = await logo(), two = Math.ceil(r.players.length / 2), gl = r.sides.map(x => r.goals[x[2]]), gn = Math.max(...gl.map(x => x.length)), row = 46, hg = gn ? gn * 40 + 40 : 0, hs = r.subs.length ? 74 + r.subs.length * 40 + 16 : 0, hp = 104 + two * row + 16, top = 330, H = top + hg + hp + 24 + (hs ? hs + 24 : 0) + 60, c = canvas(W, H), g = c.getContext('2d', { alpha: false });
+    g.fillStyle = C1(); g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.fillStyle = ON(); g.textAlign = 'center';
+    const dt = m.date ? new Date(m.date + 'T12:00').toLocaleDateString(BTT_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : ''; g.font = font(28, 700); clipText(g, [m.title, dt, m.place].filter(Boolean).join('  ·  '), W / 2, P + 24, W - 2 * P);
+    r.sides.forEach((s, i) => { const x = i ? W - 235 : 235, own = s[2] === 'a'; if (own && lg) { const k = Math.min(104 / lg.naturalWidth, 104 / lg.naturalHeight); g.drawImage(lg, x - lg.naturalWidth * k / 2, 104 + (104 - lg.naturalHeight * k) / 2, lg.naturalWidth * k, lg.naturalHeight * k); } let px = 40; g.font = font(px, 800); while (px > 24 && g.measureText(s[0]).width > 360) { px -= 2; g.font = font(px, 800); } clipText(g, s[0], x, own && lg ? 256 : 190, 360); });
+    g.font = font(120, 800); g.fillText(`${r.sides[0][1]} - ${r.sides[1][1]}`, W / 2, 212); g.font = font(28, 700); g.fillText(r.sub, W / 2, 262);
+    g.font = font(27, 700); gl.forEach((l, i) => l.forEach((t, k) => clipText(g, t, i ? W - 285 : 285, top + 6 + k * 40, 450)));
+    const box = (y, h, t) => { g.fillStyle = 'rgba(255,255,255,.96)'; g.beginPath(); g.roundRect ? g.roundRect(P, y, W - 2 * P, h, 26) : g.rect(P, y, W - 2 * P, h); g.fill(); g.fillStyle = TX(); g.textAlign = 'left'; g.font = font(28, 800); g.fillText(t, P + 28, y + 46); }; let y = top + hg; box(y, hp, tr("mg_oynayanlar"));
+    const cw = (W - 2 * P - 56) / 2; r.players.forEach((p, i) => { const x = P + 28 + Math.floor(i / two) * cw, cy = y + 88 + (i % two) * row; g.textBaseline = 'middle'; g.textAlign = 'right'; g.fillStyle = TX(); g.font = font(26, 800); g.fillText(String(p.no ?? ''), x + 38, cy); g.textAlign = 'left'; g.fillStyle = INK; g.font = font(26, 700); let end = x + cw - 24; g.textAlign = 'right'; g.fillText(`${p.min}'`, end, cy); g.textAlign = 'left'; end -= 70; const chip = (col, n) => { end -= 22; g.fillStyle = col; g.fillRect(end, cy - 13, 18, 26); if (n > 1) { g.fillStyle = INK; } }; if (p.red) chip('#D62828', 1); if (p.y) chip('#F4B400', 1); if (p.goal) { const t = p.goal > 1 ? `${p.goal} ${tr("mg_gol")}` : tr("mg_gol"); g.font = font(21, 800); const w = g.measureText(t).width + 18; end -= w + 6; g.fillStyle = C1(); g.beginPath(); g.roundRect ? g.roundRect(end, cy - 15, w, 30, 15) : g.rect(end, cy - 15, w, 30); g.fill(); g.fillStyle = ON(); g.fillText(t, end + 9, cy + 1); } g.fillStyle = INK; g.font = font(26, 700); clipText(g, p.name, x + 52, cy, end - x - 62); g.textBaseline = 'alphabetic'; });
+    y += hp + 24; if (hs) { box(y, hs, tr("mg_degisiklikler")); g.fillStyle = INK; g.font = font(26, 700); r.subs.forEach((t, i) => clipText(g, t, P + 28, y + 90 + i * 40, W - 2 * P - 56)); }
+    sign(g, W - P, H - 22, 18, ON()); return toBlob(c, 'image/png');
+  }
+
   // ---------- YouTube ----------
   function yt(doc, commit, ro) {
     const l = doc.yt || []; const s = sheet('YouTube videosu', `${l.map((v, i) => `<div class="pl"><button type="button" class="n" data-pv="${i}"><b>${esc(v.n || tr("video_2", i + 1))}</b><small>${v.t ? tr("anindan_baslar", Math.floor(v.t / 60), String(v.t % 60).padStart(2, '0')) : tr("bastan_baslar")}</small></button>${ro ? '' : `<button type="button" class="ib" data-rv="${i}" aria-label="${tr("videoyu_kaldir")}">${ic('del')}</button>`}</div>`).join('') || `<p class="note">${tr("ornek_pozisyonu_gostermek_icin_youtube_bagla")}</p>`}${ro || l.length >= 5 ? '' : `<label class="fd"><span>${tr("youtube_baglantisi")}</span><input data-u inputmode="url" placeholder="${tr("https_youtu_be")}"></label><label class="fd"><span>${tr("aciklama_istege_bagli")}</span><input data-n maxlength="80"></label><button type="button" class="btn" data-ad>${tr("ekle")}</button>`}`);
@@ -153,9 +169,9 @@ window.bttOut = u => {
 
   // ---------- Menüler ----------
   /** Tahta ekranındaki paylaş düğmesi. */
-  function boardMenu(rec, doc, { ro, present, d3, match, pose = null, show }) {
+  function boardMenu(rec, doc, { ro, present, d3, match, play, pose = null, show }) {
     Object.assign(V3, { d3: !!pose, pose, cam: '' }); const flat = doc.pitch.type === 'photo';
-    menu(pose ? tr("3d_paylas") : show ? tr("paylas") : tr("paylas_ve_sun"), [!show && ['play', tr("sunum_modu"), present], !show && !flat && ['cube', tr("3d_gorunum"), d3], ['img', tr("gorsel_olarak_cikar_png"), () => image(doc, rec.name)], doc.frames && ['anim', tr("video_olarak_cikar"), () => movie(doc, rec.name)], !show && doc.items.some(i => i.t === 'p' && i.team === 'a') && ['squad', tr("mac_gunu_karti"), () => matchSheet(doc, match)]]);
+    menu(pose ? tr("3d_paylas") : show ? tr("paylas") : tr("paylas_ve_sun"), [!show && ['play', tr("sunum_modu"), present], !show && !flat && ['cube', tr("3d_gorunum"), d3], ['img', tr("gorsel_olarak_cikar_png"), () => image(doc, rec.name)], doc.frames && ['anim', tr("video_olarak_cikar"), () => movie(doc, rec.name)], !show && doc.items.some(i => i.t === 'p' && i.team === 'a') && ['squad', tr("mac_gunu_karti"), () => matchSheet(doc, match)], !show && play && doc.items.some(i => i.t === 'p' && i.team === 'a') && ['cmd', tr("mg_bu_kadroyla"), play]]);
   }
-  return { boardMenu, sessionPdf, yt, pickPhoto, warm, give, logo };
+  return { boardMenu, matchReport, sessionPdf, yt, pickPhoto, warm, give, logo };
 };

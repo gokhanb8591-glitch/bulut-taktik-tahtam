@@ -1,11 +1,20 @@
-/* Kayıtlar: her şey yalnız bu cihazda (IndexedDB) durur, sunucu yoktur.
+/* Kayıtlar: her şey önce bu cihaza (IndexedDB) yazılır; uygulama internetsiz çalışır. Üye açtıysa sync.js bu kayıtları hesabıyla eşitler.
+ * Aynı telefonda her hesabın kayıtları ayrı veritabanında durur; bir hesabın tahtaları diğerine görünmez.
  * items: tahta, klasör, seans, kütüphane çalışması ve tahta fotoğrafları. kv: kulüp bilgisi ve kadro. */
 (function (root) {
   'use strict';
-  const DAY = 864e5, TRASH = 30, DB = 'btt_v1';
+  const DAY = 864e5, TRASH = 30, OWN = 'btt_sahipler'; let DB = 'btt_v1', uid0 = null, foreign = false, part = false;
   const T = root.bttCore, S = { me: null, club: null, items: new Map(), others: [], lib: [], roster: null, state: 'saved', message: '', memory: false };
   const subs = new Set(); let db = null, bc = null, mem = {};
   const emit = e => subs.forEach(f => f(e || {}));
+
+  // ---------- Hesap ----------
+  const owners = () => { try { return JSON.parse(localStorage.getItem(OWN)) || {}; } catch (_) { return {}; } }, setOwner = (n, u) => { try { localStorage.setItem(OWN, JSON.stringify({ ...owners(), [n]: u })); } catch (_) {} };
+  /** Üyenin veritabanı: varsa kendininki; yoksa sahipsiz olan (eski sürümden kalan ya da hesabı silinmiş); o da yoksa yeni. */
+  function pick(u) {
+    uid0 = u || null; if (!u) return; const o = owners(), all = Object.keys(o); if (!('btt_v1' in o)) all.unshift('btt_v1');
+    let n = all.find(k => o[k] === u); if (!n) { n = all.find(k => o[k] == null); if (!n) { n = 'btt_v1_u' + u; foreign = true; } setOwner(n, u); } DB = n;
+  }
 
   // ---------- IndexedDB ----------
   const wait = rq => new Promise((ok, no) => { rq.onsuccess = () => ok(rq.result); rq.onerror = () => no(rq.error); });
@@ -13,17 +22,19 @@
     try { const rq = indexedDB.open(DB, 1); rq.onupgradeneeded = () => { rq.result.createObjectStore('items', { keyPath: 'uid' }); rq.result.createObjectStore('kv'); }; db = await wait(rq); db.onversionchange = () => db.close(); }
     catch (_) { db = null; S.memory = true; }
   }
-  /** Tek kaydı atomik değiştirir: fn(eski) yeni kaydı ya da null (sil) döner; undefined dönerse dokunulmaz. */
-  function mutate(uid, fn) {
-    if (!db) { const n = fn(S.items.get(uid) || null); if (n) S.items.set(uid, n); else if (n === null) S.items.delete(uid); return Promise.resolve(n); }
+  /** Tek kaydı atomik değiştirir: fn(eski) yeni kaydı ya da null (sil) döner; undefined dönerse dokunulmaz. extra() bir kayıt dönerse o da aynı işlemde yazılır. */
+  function mutate(uid, fn, extra) {
+    let x = null;
+    if (!db) { const n = fn(S.items.get(uid) || null); x = extra && extra(); if (x) S.items.set(x.uid, x); if (n) S.items.set(uid, n); else if (n === null) S.items.delete(uid); return Promise.resolve(n); }
     return new Promise((ok, no) => {
       const tx = db.transaction('items', 'readwrite', { durability: 'strict' }), st = tx.objectStore('items'), g = st.get(uid); let n;
-      g.onsuccess = () => { n = fn(g.result || null); if (n) st.put(n); else if (n === null) st.delete(uid); };
-      tx.oncomplete = () => { if (n) S.items.set(uid, n); else if (n === null) S.items.delete(uid); if (bc) bc.postMessage(uid); ok(n); };
+      g.onsuccess = () => { n = fn(g.result || null); if (n) st.put(n); else if (n === null) st.delete(uid); x = extra && extra(); if (x) st.put(x); };
+      tx.oncomplete = () => { if (x) { S.items.set(x.uid, x); if (bc) bc.postMessage(x.uid); } if (n) S.items.set(uid, n); else if (n === null) S.items.delete(uid); if (bc) bc.postMessage(uid); ok(n); };
       tx.onerror = tx.onabort = () => no(tx.error || new Error(tr("cihaza_kaydedilemedi")));
     });
   }
-  const kvGet = k => db ? wait(db.transaction('kv').objectStore('kv').get(k)).catch(() => null) : Promise.resolve(mem[k] ?? null);
+  const kvRead = k => db ? wait(db.transaction('kv').objectStore('kv').get(k)) : Promise.resolve(mem[k] ?? null);
+  const kvGet = k => kvRead(k).catch(() => { part = true; return null; });      // okunamayan bilgi "silinmiş" sayılıp hesaptan da silinmesin: eşitleme durur
   const kvSet = (k, v) => { if (!db) { mem[k] = v; return Promise.resolve(); } return new Promise((ok, no) => { const tx = db.transaction('kv', 'readwrite', { durability: 'strict' }); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error || new Error(tr("cihaza_kaydedilemedi"))); }); };
   async function loadAll() { if (db) S.items = new Map((await wait(db.transaction('items').objectStore('items').getAll())).map(r => [r.uid, r])); }
 
@@ -35,17 +46,19 @@
     S.roster = { groups, extra: [], clubs: [] };
     if (T.setClub) T.setClub(S.club);
   }
-  async function setClub(c) { await kvSet('club', c); S.club = c; apply(); emit({ club: true }); }
-  async function setGroups(g) { await kvSet('groups', g); groups = g; apply(); emit({ roster: true }); }
+  // Bellek önce değişir: okuyup değiştiren iki iş (ekran ve eşitleme) araya girip birbirini ezmez. sync: eşitlemeden geldi.
+  async function setClub(c, sync) { const o = S.club; S.club = c; apply(); try { await kvSet('club', c); } catch (e) { S.club = o; apply(); throw e; } emit({ club: true, sync }); }
+  async function setGroups(g, sync) { const o = groups; groups = g; apply(); try { await kvSet('groups', g); } catch (e) { groups = o; apply(); throw e; } emit({ roster: true, sync }); }
 
   // ---------- Açılış ----------
-  async function start() {
-    await openDb(); await loadAll(); S.club = await kvGet('club'); groups = (await kvGet('groups')) || []; apply();
+  async function start(u) {
+    pick(u); await openDb(); await loadAll(); S.club = await kvGet('club'); groups = (await kvGet('groups')) || []; apply();
     // Çöp kutusunda süresi dolanlar ve hiçbir tahtanın kullanmadığı fotoğraflar silinir.
     const now = Date.now(), used = new Set();
     for (const r of [...S.items.values()]) if (r.deleted && now - r.deleted > TRASH * DAY) await mutate(r.uid, () => null);
     for (const r of S.items.values()) { const p = r.data && r.data.pitch; if (p && p.photo) used.add(p.photo); }
-    for (const r of [...S.items.values()]) if (r.kind === 'photo' && !used.has(r.uid) && now - r.updated > DAY) await mutate(r.uid, () => null);
+    const y = await kvGet('sync'), half = y && y.on && !y.done;      // hesaptan getirme yarım kaldıysa fotoğrafın tahtası henüz gelmemiş olabilir
+    if (!half) for (const r of [...S.items.values()]) if (r.kind === 'photo' && !used.has(r.uid) && now - r.updated > DAY) await mutate(r.uid, () => null);
     if (root.BroadcastChannel && db) { bc = new BroadcastChannel(DB); bc.onmessage = async e => { const r = await wait(db.transaction('items').objectStore('items').get(e.data)); r ? S.items.set(r.uid, r) : S.items.delete(e.data); emit({ uid: e.data, remote: true }); }; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
@@ -81,5 +94,5 @@
     if (o.club && o.club.name) await setClub(o.club); if (Array.isArray(o.groups)) await setGroups(o.groups); emit();
   }
 
-  root.bttStore = { photo, drills, S, start, sync, create, put, purge, fetchOther, setClub, setGroups, groups: () => groups, exportAll, importAll, copyName, on: f => { subs.add(f); return () => subs.delete(f); }, TRASH, DAY };
+  root.bttStore = { mutate, emit, kvSet, kvRead, partial: () => part, uid: () => uid0, foreign: () => foreign, release: () => setOwner(DB, null), photo, drills, S, start, sync, create, put, purge, fetchOther, setClub, setGroups, groups: () => groups, exportAll, importAll, copyName, on: f => { subs.add(f); return () => subs.delete(f); }, TRASH, DAY };
 })(window);

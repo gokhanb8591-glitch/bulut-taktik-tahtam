@@ -101,7 +101,7 @@
     for (const t of ['a', 'b']) for (const p of [...n.items.filter(i => i.t === 'p' && i.team === t), ...n.bench[t]]) if (p && p.no !== null && Number(p.no) === 0) { p.no = null; giveNo(n, t, p); }
     if (Array.isArray(d.links)) { n.links = d.links; cleanLinks(n); }
     if (Array.isArray(d.frames) && d.frames.length > 1) {
-      n.frames = d.frames.slice(0, MAX_FRAMES).map(f => ({ s: clamp(Number(f && f.s) || FRAME_S, .25, 10) })); const N = n.frames.length; n.fi = clamp(Math.round(Number(d.fi)) || 0, 0, N - 1);
+      n.frames = d.frames.slice(0, MAX_FRAMES).map((f, k) => { const o = { s: clamp(Number(f && f.s) || FRAME_S, .25, 10) }, c = k && f && f.c && api.cleanOrders ? api.cleanOrders(f.c, n) : []; if (k && f && f.a) o.a = 1; if (c.length) o.c = c; return o; }); const N = n.frames.length; n.fi = clamp(Math.round(Number(d.fi)) || 0, 0, N - 1);
       for (const i of n.items) if (animated(i)) { if (!Array.isArray(i.tr) || i.tr.length !== N || !i.tr.every(ok)) i.tr = Array.from({ length: N }, () => [i.x, i.y, i.dir ?? null]); else place(i, n.fi); }
     } else for (const i of n.items) { delete i.tr; delete i.fr; }
     return n;
@@ -142,9 +142,10 @@
       if (!animated(i)) continue; const dir = i.dir ?? null, tr = i.tr;
       if (!Array.isArray(tr) || tr.length !== n) { i.tr = Array.from({ length: n }, () => [i.x, i.y, dir]); continue; }
       const [ox, oy, od] = tr[k], dx = i.x - ox, dy = i.y - oy, bend = q => { if (q.length > 3) { q[3] = round(q[3] + dx / 2); q[4] = round(q[4] + dy / 2); } };
-      if (dx || dy) { bend(tr[k]); tr[k][0] = i.x; tr[k][1] = i.y; let j = k + 1; for (; j < n && tr[j].length < 4 && tr[j][0] === ox && tr[j][1] === oy; j++) { tr[j][0] = i.x; tr[j][1] = i.y; } if (j < n) bend(tr[j]); }
+      if (dx || dy) { if (k && api.adapt) api.adapt(doc, k, i, dx, dy); bend(tr[k]); tr[k][0] = i.x; tr[k][1] = i.y; let j = k + 1; for (; j < n && tr[j].length < 4 && tr[j][0] === ox && tr[j][1] === oy; j++) { tr[j][0] = i.x; tr[j][1] = i.y; } if (j < n) bend(tr[j]); }
       if (dir !== od) for (let j = k; j < n && tr[j][2] === od; j++) tr[j][2] = dir;
     }
+    if (api.runOrders) api.runOrders(doc);
   }
   function addFrame(doc) {
     if ((doc.frames || []).length >= MAX_FRAMES) return false;
@@ -165,18 +166,23 @@
   /** Oynatıcı: at(t) ile kopya belgedeki öğeleri t anına taşır (t: 0 … kare sayısı-1). Asıl belge değişmez. */
   function player(doc) {
     const n = doc.frames.length, pd = { ...doc, items: doc.items.map(i => i.tr ? { ...i } : i) }, mv = pd.items.filter(i => i.tr), moved = (tr, k) => k >= 0 && k < n - 1 && (tr[k][0] !== tr[k + 1][0] || tr[k][1] !== tr[k + 1][1]);
+    // Her adımın yol uzunluğu: 3D'de adım atışı gidilen mesafeyle eşleşir, ayak kaymaz.
+    const legs = new Map(mv.map(i => { let c = 0; return [i, i.tr.map((b, k) => { if (!k) return 0; const a = i.tr[k - 1], m = b.length > 3 ? [b[3], b[4]] : null; return c += m ? Math.hypot(m[0] - a[0], m[1] - a[1]) + Math.hypot(b[0] - m[0], b[1] - m[1]) : Math.hypot(b[0] - a[0], b[1] - a[1]); })]; }));
     return { doc: pd, n, at(t) {
       t = clamp(t, 0, n - 1); const k = Math.min(Math.floor(t), n - 2), u = t - k; pd.fi = Math.floor(t);
       for (const i of mv) {
         const tr = i.tr, a = tr[k], b = tr[k + 1];
-        if (!moved(tr, k) && b.length < 4) { i.x = b[0]; i.y = b[1]; }
+        if (!moved(tr, k) && b.length < 4) { i.x = b[0]; i.y = b[1]; i.pe = 1; i.v = 0; i.go = legs.get(i)[k]; }
         else { // Duran öğe yumuşak kalkar ve durur; hareketi süren öğe kare aralarında yavaşlamaz.
           const s0 = moved(tr, k - 1) ? 1 : 0, s1 = moved(tr, k + 1) ? 1 : 0, e = (u * u * u - 2 * u * u + u) * s0 + (3 - 2 * u) * u * u + (u * u * u - u * u) * s1;
           const q = b.length > 3 ? quad(a, ctrl(a, [b[3], b[4]], b), b, e) : [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; i.x = q[0]; i.y = q[1];
+          // pe: yolun alınan oranı, v: hız (m/sn), go: baştan beri gidilen yol, hd: gidiş yönü (derece).
+          const L = legs.get(i), len = L[k + 1] - L[k], de = (3 * u * u - 4 * u + 1) * s0 + 6 * u * (1 - u) + (3 * u * u - 2 * u) * s1, c = b.length > 3 && ctrl(a, [b[3], b[4]], b), h = c ? [(1 - e) * (c[0] - a[0]) + e * (b[0] - c[0]), (1 - e) * (c[1] - a[1]) + e * (b[1] - c[1])] : [b[0] - a[0], b[1] - a[1]];
+          i.pe = e; i.v = Math.max(0, len * de / doc.frames[k + 1].s); i.go = L[k] + len * e; i.hd = Math.atan2(h[1], h[0]) * 180 / Math.PI;
         }
         if (a[2] === b[2]) i.dir = a[2]; else { const d = i.t === 'p' && i.team === 'b' ? 180 : 0, f = a[2] ?? d, g = b[2] ?? d, df = ((g - f) % 360 + 540) % 360 - 180; i.dir = f + df * u; }
       }
-      return pd;
+      pd.at = t; if (api.live) api.live(pd, k, u); return pd;
     } };
   }
   /** Küçük resim ve kapak: ilk kare. */
@@ -191,15 +197,18 @@
     const s = Math.min(W / vw, H / vh) * z;
     return { v, s, W, H, crop: [cx, cy, cw, ch], ox: (W - vw * s) / 2 + m * s + (cam ? cam.x : 0), oy: (H - vh * s) / 2 + m * s + (cam ? cam.y : 0), vw, vh };
   }
-  const toV = (w, x, y) => w.v ? [(y - w.crop[1]) * w.s + w.ox, (w.crop[0] + w.crop[2] - x) * w.s + w.oy] : [(x - w.crop[0]) * w.s + w.ox, (y - w.crop[1]) * w.s + w.oy];
-  const fromV = (w, a, b) => w.v ? [w.crop[0] + w.crop[2] - (b - w.oy) / w.s, (a - w.ox) / w.s + w.crop[1]] : [(a - w.ox) / w.s + w.crop[0], (b - w.oy) / w.s + w.crop[1]];
+  const toV = (w, x, y) => w.to ? w.to(x, y) : w.v ? [(y - w.crop[1]) * w.s + w.ox, (w.crop[0] + w.crop[2] - x) * w.s + w.oy] : [(x - w.crop[0]) * w.s + w.ox, (y - w.crop[1]) * w.s + w.oy];
+  const fromV = (w, a, b) => w.from ? w.from(a, b) : w.v ? [w.crop[0] + w.crop[2] - (b - w.oy) / w.s, (a - w.ox) / w.s + w.crop[1]] : [(a - w.ox) / w.s + w.crop[0], (b - w.oy) / w.s + w.crop[1]];
   /** Oyuncu yarıçapı (metre): saha türüne göre ekranda benzer büyüklükte kalır. */
   const radius = doc => base(doc) * .036 * (doc.size || 1);
+
+  /** 3D figürün ölçeği: boyu 1,8 katı. Saha büyüdükçe figür de büyür ki uzaktan seçilsin; gerçek boyun altına inmez. */
+  const figure = doc => Math.max(radius(doc) * .95, 1);
 
   /** Malzeme birimi (metre). */
   const unit = doc => base(doc) * .036;
   const equipBox = (doc, it, w) => EQUIP[it.k].box.map(v => v * unit(doc) * (it.sc || 1) * w.s);
-  const equipAngle = (w, it) => EQUIP[it.k].up ? (it.dir || 0) * Math.PI / 180 : viewAngle(w, it.dir || 0);
+  const equipAngle = (w, it) => EQUIP[it.k].up && !w.d3 ? (it.dir || 0) * Math.PI / 180 : viewAngle(w, it.dir || 0, w.d3 ? it.x : 0, w.d3 ? it.y : 0);
 
   // ---------- Saha ----------
   function drawPitch(g, doc, w) {
@@ -296,7 +305,7 @@
     g.restore();
   }
   const dirOf = it => Number.isFinite(it.dir) ? it.dir : it.team === 'b' ? 180 : 0;
-  const viewAngle = (w, deg) => { const a = deg * Math.PI / 180, p = toV(w, 0, 0), q = toV(w, Math.cos(a), Math.sin(a)); return Math.atan2(q[1] - p[1], q[0] - p[0]); };
+  const viewAngle = (w, deg, x = 0, y = 0) => { const a = deg * Math.PI / 180, p = toV(w, x, y), q = toV(w, x + Math.cos(a), y + Math.sin(a)); return Math.atan2(q[1] - p[1], q[0] - p[0]); };
   const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p.length < 2 ? p[0] : p[0] + ' ' + p[p.length - 1][0] + '.'; };
   function labels(doc) { // Aynı ad iki kez varsa soyadının baş harfi eklenir.
     const c = {}; for (const i of doc.items) if (i.t === 'p' && i.name) { const f = i.name.trim().split(/\s+/)[0]; c[i.team + f] = (c[i.team + f] || 0) + 1; }
@@ -344,9 +353,11 @@
     for (const it of doc.items) if (it.t === 's' && it.k !== 'text' && visible(doc, it)) drawShape(g, doc, it, w);
     for (const it of doc.items) if (it.t === 'e' && it.k !== 'ball') drawEquip(g, doc, it, w);
     const sg = linkSegs(doc); if (sg.length) { const r = radius(doc) * w.s; g.lineCap = 'round'; for (const [c, k] of [['rgba(12,34,38,.55)', .42], [LINK, .24]]) { g.strokeStyle = c; g.lineWidth = Math.max(1.5, r * k); g.beginPath(); for (const [a, b] of sg) { g.moveTo(...toV(w, a.x, a.y)); g.lineTo(...toV(w, b.x, b.y)); } g.stroke(); } }
+    if (api.drawOrders) api.drawOrders(g, doc, w, false);
     for (const it of doc.items) if (it.t === 'p') drawPlayer(g, doc, it, w, lab(it), doc.show.photos && it.photo && photos ? photos(it.photo) : null);
     for (const it of doc.items) if (it.t === 'e' && it.k === 'ball') drawEquip(g, doc, it, w);
     for (const it of doc.items) if (it.t === 's' && it.k === 'text' && visible(doc, it)) drawShape(g, doc, it, w);
+    if (api.drawOrders) api.drawOrders(g, doc, w, 'text');
   }
   function render(g, doc, W, H, photos) { const w = makeView(doc, W, H); drawPitch(g, doc, w); drawItems(g, doc, w, photos); return w; }
 
@@ -457,8 +468,8 @@
     if (w !== to.world || photo) fit(doc, from, area(doc));
     const [x, y, W, H] = area(doc); return doc.items.filter(i => { const c = center(i); return c[0] < x - 1 || c[0] > x + W + 1 || c[1] < y - 1 || c[1] > y + H + 1; }).length;
   }
-  function fit(doc, a, b) { const f = q => [round(b[0] + (q[0] - a[0]) / a[2] * b[2]), round(b[1] + (q[1] - a[1]) / a[3] * b[3])]; for (const i of doc.items) if (i.t !== 's') { [i.x, i.y] = f([i.x, i.y]); if (i.tr) i.tr = i.tr.map(q => [...f(q), q[2], ...(q.length > 3 ? f([q[3], q[4]]) : [])]); } else { i.p = i.p.map(f); if (i.m) i.m = f(i.m); } }
+  function fit(doc, a, b) { const f = q => [round(b[0] + (q[0] - a[0]) / a[2] * b[2]), round(b[1] + (q[1] - a[1]) / a[3] * b[3])]; for (const i of doc.items) if (i.t !== 's') { [i.x, i.y] = f([i.x, i.y]); if (i.tr) i.tr = i.tr.map(q => [...f(q), q[2], ...(q.length > 3 ? f([q[3], q[4]]) : [])]); } else { i.p = i.p.map(f); if (i.m) i.m = f(i.m); } for (const k of doc.frames || []) for (const o of k.c || []) { if (o.to) o.to = f(o.to); if (o.m) o.m = f(o.m); delete o.of; } }
 
-  const api = { LINK, link, linkOf, linkSegs, movers, clubMark, setClub, club: () => clubInfo, setLogo: im => { markLogo = im; marks = {}; }, labels, area, cleanMatch, parseYt, setPhotos: f => { photoOf = f; }, FONT, lum, drawPlayer, EQUIP, TOPICS, AGES, MAX_FRAMES, FRAME_S, cleanMeta, animated, visible, setFrame, syncFrames, addFrame, delFrame, trail, player, cover, unit, equipBox, equipAngle, drawEquip, quad, ctrl, FOOT, PITCH, THEMES, FORMS, COLORS, TEAM_COLORS, DRAW, ARROW, POS_ROLE, round, clamp, clone, uid, iid, newDoc, normalize, makeView, toV, fromV, radius, drawPitch, drawItems, drawLock, render, hit, shapeDist, textBox, path, bbox, center, move, clampMove, simplify, align, sizeOf, slots, applyFormation, placePlayer, person, num, giveNo, setPitch, fit, dirOf, viewAngle, inkOn, setMeasure: g => { measure = g; } };
+  const api = { LINK, link, linkOf, linkSegs, movers, clubMark, setClub, club: () => clubInfo, setLogo: im => { markLogo = im; marks = {}; }, labels, area, cleanMatch, parseYt, setPhotos: f => { photoOf = f; }, FONT, lum, drawPlayer, EQUIP, TOPICS, AGES, MAX_FRAMES, FRAME_S, cleanMeta, animated, visible, setFrame, syncFrames, addFrame, delFrame, trail, player, cover, figure, unit, equipBox, equipAngle, drawEquip, drawShape, quad, ctrl, FOOT, PITCH, THEMES, FORMS, COLORS, TEAM_COLORS, DRAW, ARROW, POS_ROLE, round, clamp, clone, uid, iid, newDoc, normalize, makeView, toV, fromV, radius, drawPitch, drawItems, drawLock, render, hit, shapeDist, textBox, path, bbox, center, move, clampMove, simplify, align, sizeOf, slots, applyFormation, placePlayer, person, num, giveNo, setPitch, fit, dirOf, viewAngle, inkOn, setMeasure: g => { measure = g; } };
   root.bttCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
