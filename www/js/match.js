@@ -1,10 +1,10 @@
 /* Bulut Taktik Tahtam: maç kaydının hesapları. DOM'a bağlı değildir; bttCore'a eklenir (T.MATCH).
  *
  * Kayıt (kind 'match'), data:
- *   { opp, away, title, date, time, place, len: devre dakikası, n: devre sayısı, board: maç tahtası, done,
+ *   { opp, away, title, date, time, place, len: devre dakikası, n: devre sayısı, board: maç tahtası, done, gap: değişiklik önerisi aralığı (dk, 0 yok),
  *     sq: [{ id, pid, no, name, gk, s: 1 ilk kadroda, xy: atılınca tahtadaki son yeri }],
  *     per: [{ acc: biriken saniye, run: çalışıyorsa başlangıç anı (ms) ya da null, end: 1 bitti }],
- *     ev: [{ id, k: goal | own | yellow | y2 | red | sub | note, t: 'a' biz / 'b' rakip, h: devre, s: devrenin saniyesi, p: oyuncu, q: asist ya da giren, n: yazı }] }
+ *     ev: [{ id, k: goal | own | yellow | y2 | red | sub | note, t: 'a' biz / 'b' rakip, h: devre, s: devrenin saniyesi, p: oyuncu, q: asist ya da giren, n: yazı, how / cele: 3D özette golün canlandırması ve sevinci }] }
  * Süre, başlangıç anından hesaplanır: uygulama kapansa, telefon kilitlense de saat doğru kalır. Skor, kimin sahada olduğu ve oynanan süre
  * her zaman olaylardan hesaplanır; bir olay silinince ya da düzeltilince hepsi kendiliğinden düzelir. */
 (function (root) {
@@ -15,11 +15,11 @@
 
   /** Bozuk ya da eksik kayıt ekranı kilitlemez. */
   function norm(d) {
-    d = d && typeof d === 'object' ? d : {}; const o = { opp: str(d.opp, 60), away: !!d.away, title: str(d.title, 60), date: str(d.date, 10), time: str(d.time, 5), place: str(d.place, 80), len: int(d.len, 1, 60, 45), n: int(d.n, 1, 4, 2), board: d.board || null, done: !!d.done };
+    d = d && typeof d === 'object' ? d : {}; const o = { opp: str(d.opp, 60), away: !!d.away, title: str(d.title, 60), date: str(d.date, 10), time: str(d.time, 5), place: str(d.place, 80), len: int(d.len, 1, 60, 45), n: int(d.n, 1, 4, 2), board: d.board || null, done: !!d.done, ...(int(d.gap, 0, 45, 0) ? { gap: int(d.gap, 0, 45, 0) } : {}) };
     const arr = x => (Array.isArray(x) ? x : []).filter(y => y && typeof y === 'object');
     o.sq = arr(d.sq).filter(p => p.id).map(p => ({ id: String(p.id), pid: p.pid || null, no: T.num(p.no), name: str(p.name, 60), ...(p.gk ? { gk: 1 } : {}), ...(p.s ? { s: 1 } : {}), ...(Array.isArray(p.xy) && p.xy.every(Number.isFinite) ? { xy: p.xy.slice(0, 2) } : {}) })); const ids = new Set(o.sq.map(p => p.id));
     o.per = arr(d.per).slice(0, 8).map(p => ({ acc: int(p.acc, 0, MAX, 0), run: !p.end && Number(p.run) > 0 ? Number(p.run) : null, ...(p.end ? { end: 1 } : {}) }));
-    o.ev = arr(d.ev).filter(e => KINDS.includes(e.k)).map(e => ({ id: e.id || T.iid(), k: e.k, t: e.t === 'b' ? 'b' : 'a', h: int(e.h, 0, 7, 0), s: int(e.s, 0, MAX, 0), ...(ids.has(e.p) ? { p: e.p } : {}), ...(ids.has(e.q) ? { q: e.q } : {}), ...(str(e.n, 200) ? { n: str(e.n, 200) } : {}) })).filter(e => e.k !== 'sub' || (e.p && e.q && e.p !== e.q));
+    o.ev = arr(d.ev).filter(e => KINDS.includes(e.k)).map(e => ({ id: e.id || T.iid(), k: e.k, t: e.t === 'b' ? 'b' : 'a', h: int(e.h, 0, 7, 0), s: int(e.s, 0, MAX, 0), ...(ids.has(e.p) ? { p: e.p } : {}), ...(ids.has(e.q) ? { q: e.q } : {}), ...(str(e.n, 200) ? { n: str(e.n, 200) } : {}), ...(str(e.how, 60) ? { how: str(e.how, 60) } : {}), ...(str(e.cele, 20) ? { cele: str(e.cele, 20) } : {}) })).filter(e => e.k !== 'sub' || (e.p && e.q && e.p !== e.q));
     return o;
   }
 
@@ -62,6 +62,11 @@
     }
     for (const o of out.values()) if (o.on) o.sec += Math.max(0, total - o.from); return out;
   }
+  /** Süreyi paylaştırma önerisi: en çok oynayan çıksın, en az oynayan girsin (fark en az bir dakika). due: hoca seçtiği aralık doldu. */
+  function suggest(m, now = Date.now()) {
+    if (!m.gap || m.done || !m.per.length) return null; const st = stats(m, now), l = m.sq.filter(p => !p.gk && !st.get(p.id).red), S = p => st.get(p.id).sec, out = l.filter(p => st.get(p.id).on).sort((a, b) => S(b) - S(a))[0], inn = l.filter(p => !st.get(p.id).on).sort((a, b) => S(a) - S(b))[0]; if (!out || !inn || S(out) - S(inn) < 60) return null;
+    const abs = (h, s) => m.per.slice(0, h).reduce((t, _, i) => t + secs(m, i, now), 0) + s, last = m.ev.filter(e => e.k === 'sub').reduce((t, e) => Math.max(t, abs(e.h, e.s)), 0); return { out: out.id, in: inn.id, due: live(m) && abs(cur(m), secs(m, cur(m), now)) - last >= m.gap * 60 };
+  }
   const mins = s => Math.round(s / 60);
 
   // ---------- Tahta ----------
@@ -84,6 +89,6 @@
     return [...o.values()].sort((a, b) => b.sec - a.sec || a.name.localeCompare(b.name));
   }
 
-  T.MATCH = { norm, phase, live, cur, secs, start, pause, endHalf, finish, reopen, shift, clock, minute, at, parse, span, sorted, score, stats, mins, key, squadOf, lineup, season };
+  T.MATCH = { norm, phase, live, cur, secs, start, pause, endHalf, finish, reopen, shift, clock, minute, at, parse, span, sorted, score, stats, suggest, mins, key, squadOf, lineup, season };
   if (typeof module !== 'undefined' && module.exports) module.exports = T;
 })(typeof window !== 'undefined' ? window : globalThis);

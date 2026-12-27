@@ -41,6 +41,11 @@ async function pair() {
   const b = await phone(u); await b.waitForSelector('.cd'); await b.sync(); await same(a, b); return { u, a, b, uid };
 }
 
+test('yeni kayıtlar: yoklama, sezon planı, sesli anlatım ve komutlu tahta öbür telefona aynen gelir; ses tahtada kalır', async () => {
+  const { a, b, uid } = await pair(), src = 'data:audio/wav;base64,' + 'UklG'.repeat(40000);
+  const v = await a.evaluate(async ([u, src]) => { const T = bttCore, r = await bttStore.create({ kind: 'audio', name: 'Ses', data: { src } }), d = T.READY[0].make(); d.voice = { a: r.uid, d: 3, tl: [[0, 0, 0], [3, 1, 0]] }; await bttStore.put(u, { data: T.normalize(d) }); await bttStore.create({ kind: 'yoklama', name: 'U13', data: { group: 'g1', d: '2026-12-26', s: '18:00', p: { p1: 'p', p2: 'a' } } }); await bttStore.create({ kind: 'plan', name: 'Plan', data: { group: 'g1', season: '2026-2027', weeks: {}, players: {} } }); return r.uid; }, [uid, src]);
+  await a.sync(); await b.sync(); await same(a, b); const l = await b.recs(); assert.equal(l.find(r => r.uid === v).data.src, src); assert.equal(l.find(r => r.uid === uid).data.voice.a, v); assert(l.find(r => r.uid === uid).data.items.some(i => i.ac)); assert(l.some(r => r.kind === 'yoklama') && l.some(r => r.kind === 'plan'));
+});
 test('maç: bir telefonda başlayan maç öbüründe süresi ve olaylarıyla görünür; açık maç ekranı yeni golü kendiliğinden alır', async () => {
   const { a, b, uid } = await pair(), m = await a.evaluate(u => { const M = bttCore.MATCH, m = M.norm({ opp: 'Kuzey', board: u, sq: [{ id: 's1', no: 9, name: 'Ali', s: 1 }] }); M.start(m, Date.now() - 600e3); return bttStore.create({ kind: 'match', name: 'Kuzey maçı', data: m }).then(r => r.uid); }, uid); await a.sync(); await b.sync(); await same(a, b);
   await b.waitForSelector('.lvb'); await b.tap1('.lvb'); await b.waitForSelector('.skr'); assert(/^10:/.test(await b.textContent('.ckt')));

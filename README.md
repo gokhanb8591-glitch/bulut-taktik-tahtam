@@ -16,7 +16,11 @@ Antrenörler için Android taktik tahtası. Kulüpten bağımsızdır: uygulamay
 | `www/js/club.js` | Kulüp kurulumu, kadro ve gruplar, yedek, hakkında |
 | `www/js/store.js` | Cihazdaki kayıt (IndexedDB) |
 | `www/js/sync.js` | Hesaba yedekleme ve eşitleme |
-| `www/js/out.js`, `show.js`, `plan.js`, `view3d.js` | Çıktılar, sunum, seans planı, 3D |
+| `www/js/out.js`, `show.js`, `plan.js` | Çıktılar, sunum (sesli anlatım ve taktik sorusu dahil), seans planı |
+| `www/js/view3d.js`, `figur.js`, `beden.js`, `three.js` | 3D sahne: stat, kamera, oyuncu bedeni ve vuruş hareketleri |
+| `www/js/hazir.js`, `ai.js`, `soru.js`, `olcu.js` | 54 hazır çalışma, yazarak hazırlama (telefonda, internetsiz), taktik sorusu, analiz çizgileri |
+| `www/js/sezon.js`, `yoklama.js`, `kadro.js` | Sezon planı ve oyuncu hedefleri, idman yoklaması, yalnız gelenlerle diziliş |
+| `www/js/ozet.js`, `video.js` | 3D maç özeti videosu, maç videosu üstüne çizim |
 | `android/` | Capacitor Android projesi |
 | `tests/` | Çekirdek ve arayüz testleri |
 | `docs/` | Lisans kontrolü, bulut ve lisanslama önerisi |
@@ -51,6 +55,7 @@ Bu dosya yoksa imzasız APK çıkar. **İmza anahtarını kaybetme:** telefon, b
 
 ```
 node tests/core.test.cjs
+node tests/motor.test.cjs
 npx http-server www -p 8765 &
 BTT_BASE=http://127.0.0.1:8765 node tests/ui.cjs
 ```
@@ -59,12 +64,19 @@ Uzun sürerse parçalara bölüp aynı anda çalıştır: `BTT_DILIM=1/3`, `2/3`
 
 Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır (`npm i -D playwright` ve `npx playwright install chromium` gerekir).
 
-## Komutlar ve 3D'de çalışma (1.3.0)
+## Komutlar ve 3D'de çalışma (1.6.0)
 
-- "Komut" aracında oyuncuya dokunup komut verilir (pas, havadan, top sür, şut, kafa, koş, depar, pres, adam tut, topu kap, kurtar, yerine dön, bekle) ya da oyuncudan sürüklenir. "Takıma komut" bütün takıma verir.
-- Bir adımdaki komutlar birlikte oynar. Adım `k`'nin komutları `frames[k].c` içindedir: `{ id, k: komut, to: [x, y] | tg: oyuncu, n: not }`. `frames[k].a = 1`: süre komutlardan hesaplanır. Oyuncuların yerleri yine `item.tr` içindedir; bu yüzden eski sürüm, video, sunum ve hesaba yedekleme aynı kaydı okur.
-- Komutlar `runOrders` ile yere ve süreye çevrilir; top uçuşu ve oyuncu hareketi (`live`) kaydedilmez, oynarken hesaplanır.
+- "Komut" aracında oyuncuya dokunup 41 komuttan biri verilir ya da oyuncudan sürüklenir; "Tümü" bütün komutları açar. "Takıma komut" bütün takıma verir. Çoklu seçimde aynı komut birkaç oyuncuya birden verilir.
+- Bir adımdaki komutlar birlikte oynar. `k` karesinden sonrakine giden komut oyuncunun kendisindedir: `item.ac[k]` komut, `item.cn[k]` hoca notu. `frames[k].a = 1`: süre komutlardan hesaplanır. Yerler yine `item.tr` içindedir; eski sürüm, video, sunum ve hesaba yedekleme aynı kaydı okur.
+- 1.3 ile 1.5 arasındaki kayıtlar (`frames[k].c`) açılırken yeni biçime çevrilir; yerler ve notlar aynı kalır.
+- Vuruş ve top teması `T.ACTS` içindeki yükseklik ve uzvun hesabından gelir; kaydedilmez, oynarken hesaplanır.
 - Tahtadaki "3D" düğmesi bütün araçları 3D sahnede açar. Üstteki saydam tuval dokunmayı alır; `view3d.js` içindeki `lens()` dünya ile ekran arasında çevirir, `pick()` dokunulan oyuncuyu bulur. Fotoğraf sahada 3D açılmaz.
+
+## Yeni kayıt türleri (1.6.0)
+
+- `kind: 'yoklama'` idman yoklaması, `kind: 'plan'` sezon planı, `kind: 'audio'` sesli anlatım. Hepsi hesaba yedeklenir; eski sürümler görmezden gelir.
+- Maç videosu telefondan çıkmaz ve kaydedilmez; yalnız çizimli kısa video ya da görsel paylaşılır.
+- Sesli anlatım için mikrofon izni ilk kullanımda sorulur.
 
 ## Maç günü (1.4.0)
 

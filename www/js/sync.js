@@ -4,7 +4,7 @@
  * Bu yüzden internetsizken ya da uygulama kapanınca hiçbir değişiklik unutulmaz.
  * Aynı kayıt iki cihazda değiştiyse: farklı alanlar birleştirilir; aynı alan değiştiyse iki hâl de saklanır (kopya). Değişiklik, silmeden önce gelir.
  *
- * Kayıt anahtarları: i:<uid> tahta, seans, klasör, çalışma, takım, fotoğraf; g:<id> kadro grubu; c:club kulüp bilgisi. */
+ * Kayıt anahtarları: i:<uid> tahta, maç, seans, klasör, çalışma, takım, sezon planı, yoklama, fotoğraf, ses; g:<id> kadro grubu; c:club kulüp bilgisi. */
 (function (root) {
   'use strict';
   const T = root.bttCore, ST = root.bttStore, U = root.bttUye, S = ST.S, KEY = /^[a-z]:[A-Za-z0-9_-]{1,70}$/, CLUB = 'c:club', BATCH = 1500000;
@@ -12,6 +12,8 @@
   let M = fresh(), st = 'none', msg = '', left = 0, batch = BATCH, chain = Promise.resolve(), queued = false, timer = 0, dirtyAt = 0, tries = 0, ready = false;
 
   // ---------- Yardımcılar ----------
+  /** Tahtaya bağlı dosya kaydı: içeriği hiç değişmez. */
+  const media = r => r.kind === 'photo' || r.kind === 'audio';
   const str = v => JSON.stringify(v === undefined ? null : v);
   /** Kısa içerik özeti (değişti mi sorusu için; güvenlik amaçlı değildir). */
   function hash(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (b >>> 0).toString(36) + (a >>> 0).toString(36); }
@@ -33,14 +35,14 @@
   function changes(all) {
     const L = local(), out = [];
     for (const k in M.m) if (!L.has(k) && !(k === CLUB)) out.push({ k, del: true, z: 0 });
-    for (const [k, r] of L) { const m = M.m[k]; if ((!m || m.lv !== r.lv) && (all || M.skip[k] !== r.lv)) out.push({ k, r, z: r.kind === 'photo' ? 1 : 2 }); }
+    for (const [k, r] of L) { const m = M.m[k]; if ((!m || m.lv !== r.lv) && (all || M.skip[k] !== r.lv)) out.push({ k, r, z: media(r) ? 1 : 2 }); }
     return out.sort((a, b) => a.z - b.z);
   }
 
   // ---------- Birleştirme ----------
   /** İki cihazda değişen kayıt. Dönen: 'remote' (sunucudaki yeterli), 'clash' (ikisi de saklanır) ya da birleşmiş kayıt. */
   function mergeItem(l, r, b) {
-    const L = itemBase(l), R = itemBase(r); if (str(L) === str(R) || l.kind === 'photo') return 'remote';
+    const L = itemBase(l), R = itemBase(r); if (str(L) === str(R) || media(l)) return 'remote';
     if (!b) return 'clash';
     const lc = k => L[k] !== b[k], rc = k => R[k] !== b[k], both = k => lc(k) && rc(k) && L[k] !== R[k], n = { ...r, lv: T.iid(), updated: Date.now(), dirty: false };
     if (l.kind === 'folder' && both('n')) n.name = `${r.name} / ${l.name}`.slice(0, 60); else if (both('n') || both('h') || both('t')) return 'clash'; else if (lc('n')) n.name = l.name;
@@ -64,7 +66,7 @@
   }
 
   // ---------- Sunucudan gelen kaydı uygula ----------
-  const photoUsed = uid => [...S.items.values()].some(r => r.data && r.data.pitch && r.data.pitch.photo === uid);
+  const photoUsed = uid => [...S.items.values()].some(r => r.data && ((r.data.pitch && r.data.pitch.photo === uid) || (r.data.voice && r.data.voice.a === uid)));
   /** r: { k, v, lv, body }. force: çakışma yanıtından geldi, sürüm numarasına bakmadan işlenir. */
   async function apply(r, force) {
     const k = r.k, m = M.m[k]; if (!KEY.test(k)) return;
@@ -81,7 +83,7 @@
     if (o) o.uid = uid;
     const n = await ST.mutate(uid, l => {
       act = ''; copy = null;
-      if (!o) { if (!l) { act = 'gone'; return undefined; } if (m && m.lv === itemLv(l) && !(l.kind === 'photo' && photoUsed(uid))) { act = 'gone'; return null; } act = 'keep'; return undefined; }
+      if (!o) { if (!l) { act = 'gone'; return undefined; } if (m && m.lv === itemLv(l) && !(media(l) && photoUsed(uid))) { act = 'gone'; return null; } act = 'keep'; return undefined; }
       if (!l || (m && m.lv === itemLv(l))) { act = 'take'; return o; }
       if (itemLv(l) === r.lv) { act = 'same'; return undefined; }
       const x = mergeItem(l, o, m && m.b);

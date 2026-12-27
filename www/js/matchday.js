@@ -23,21 +23,23 @@ window.bttMatchDay = u => {
   const bindBar = box => on(box, 'live', x => openMatch(S.items.get(x)));
   function recMenu(r, inside) {
     const m = inside ? V.m : M.norm(r.data), started = m.per.length;
-    menu(r.name, [!inside && ['open', tr("ac"), () => openMatch(r)], ['pitch', tr("mg_tahta"), () => board(r, m)], started && ['img', tr("mg_rapor"), () => out.matchReport(m, reportData(m))], ['edit', tr("mg_bilgiler"), () => infoSheet(m, o => inside ? (Object.assign(V.m, o), V.rec = { ...V.rec, name: nameOf(V.m) }, save(), draw()) : ST.put(r.uid, { name: nameOf({ ...m, ...o }), data: { ...m, ...o } }).catch(fail))],
+    menu(r.name, [!inside && ['open', tr("ac"), () => openMatch(r)], ['pitch', tr("mg_tahta"), () => board(r, m)], started && ['img', tr("mg_rapor"), () => out.matchReport(m, reportData(m))], started && M.score(m).a > 0 && ['cube', tr("mg_ozet"), () => summary(r, m, inside)], ['edit', tr("mg_bilgiler"), () => infoSheet(m, o => inside ? (Object.assign(V.m, o), V.rec = { ...V.rec, name: nameOf(V.m) }, save(), draw()) : ST.put(r.uid, { name: nameOf({ ...m, ...o }), data: { ...m, ...o } }).catch(fail))],
       inside && started && !m.done && ['clock', tr("mg_saat_duzelt"), clockSheet], m.done && ['restore', tr("mg_yeniden_ac"), () => { if (inside) { M.reopen(V.m); save(); draw(); } else { const x = T.clone(m); M.reopen(x); ST.put(r.uid, { data: x }).then(z => openMatch(z.rec)).catch(fail); } }],
       ['del', tr("mg_sil"), async () => { if (inside) { await V.chain; u.goBack(); } u.trash(r); }, true]]);
   }
+  /** 3D maç özeti; golün canlandırması ve sevinci maç kaydında saklanır. */
+  function summary(r, m, inside) { const b = S.items.get(m.board); u.ozet({ m, teams: b && b.data ? b.data.teams : null, save: () => inside && V && V.m === m ? save() : ST.put(r.uid, { data: T.clone(m) }).catch(fail) }); }
   function seasonSheet() {
     const l = M.season(rows().map(r => M.norm(r.data)));
     sheet(tr("mg_sezon"), l.length ? `<div class="tb"><table><thead><tr><th>${tr("oyuncu_2")}</th><th>${tr("mg_mac")}</th><th>${tr("mg_dk")}</th><th>${tr("mg_gol")}</th><th>${tr("mg_asist")}</th><th>${tr("mg_kart")}</th></tr></thead><tbody>${l.map(p => `<tr><td>${esc(p.name)}</td><td>${p.m}</td><td>${M.mins(p.sec)}</td><td>${p.goal || ''}</td><td>${p.as || ''}</td><td>${[p.y && `<i class="kt y"></i>${p.y}`, p.red && `<i class="kt r"></i>${p.red}`].filter(Boolean).join(' ')}</td></tr>`).join('')}</tbody></table></div><p class="note">${tr("mg_sezon_notu")}</p>` : `<p class="note">${tr("mg_sezon_bos")}</p>`);
   }
 
   // ================= YENİ MAÇ =================
-  const LENS = [15, 20, 25, 30, 35, 40, 45], lenUi = m => `<h4>${tr("mg_kac_devre")}</h4>${seg('dn', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], m.n)}<h4>${tr("mg_devre_dk")}</h4>${seg('dl', LENS.map(x => [x, x]), m.len)}<h4>${tr("mg_ev")}</h4>${seg('aw', [['', tr("mg_ic")], ['1', tr("mg_dis")]], m.away ? '1' : '')}`;
-  const bindLen = (s, o) => { for (const [n, f] of [['dn', v => { o.n = +v; }], ['dl', v => { o.len = +v; }], ['aw', v => { o.away = !!v; }]]) on(s, n, (v, b) => { f(v); $$(`[data-${n}]`, s).forEach(x => x.classList.toggle('on', x === b)); }); };
+  const LENS = [15, 20, 25, 30, 35, 40, 45], lenUi = m => `<h4>${tr("mg_oneri_araligi")}</h4>${seg('dg', [[0, tr("mg_oneri_yok")], ...[5, 8, 10, 15].map(x => [x, tr("mg_dakika_2", x)])], m.gap || 0)}<h4>${tr("mg_kac_devre")}</h4>${seg('dn', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], m.n)}<h4>${tr("mg_devre_dk")}</h4>${seg('dl', LENS.map(x => [x, x]), m.len)}<h4>${tr("mg_ev")}</h4>${seg('aw', [['', tr("mg_ic")], ['1', tr("mg_dis")]], m.away ? '1' : '')}`;
+  const bindLen = (s, o) => { for (const [n, f] of [['dg', v => { o.gap = +v; }], ['dn', v => { o.n = +v; }], ['dl', v => { o.len = +v; }], ['aw', v => { o.away = !!v; }]]) on(s, n, (v, b) => { f(v); $$(`[data-${n}]`, s).forEach(x => x.classList.toggle('on', x === b)); }); };
   const infoUi = m => `${field(tr("rakip"), 'opp', m.opp, 'maxlength="60"')}<div class="duo">${field(tr("tarih"), 'date', m.date, 'type="date"')}${field(tr("saat"), 'time', m.time, 'type="time"')}</div>${field(tr("saha"), 'place', m.place, 'maxlength="80"')}${field(tr("baslik"), 'title', m.title, `maxlength="60" placeholder="${tr("u13_ligi_5_hafta")}"`)}`;
   function infoSheet(m, done, btn = tr("kaydet")) {
-    const o = { n: m.n, len: m.len, away: m.away }, s = sheet(tr("mg_bilgiler"), infoUi(m) + lenUi(m), { footer: `<button type="button" class="btn g" data-x>${tr("vazgec")}</button><button type="button" class="btn" data-ok>${btn}</button>` }); bindLen(s, o);
+    const o = { n: m.n, len: m.len, away: m.away, gap: m.gap || 0 }, s = sheet(tr("mg_bilgiler"), infoUi(m) + lenUi(m), { footer: `<button type="button" class="btn g" data-x>${tr("vazgec")}</button><button type="button" class="btn" data-ok>${btn}</button>` }); bindLen(s, o);
     $('[data-ok]', s).onclick = () => { read(s, o); if (!o.opp) { toast(tr("rakibi_yaz")); return $('[data-k=opp]', s).focus(); } closeSheet(); done(o); };
   }
   /** Yeni maç: kadro bir tahtadan ya da kadro grubundan gelir. */
@@ -46,7 +48,7 @@ window.bttMatchDay = u => {
     if (!gs.length && !bs.length) return toast(tr("mg_kadro_yok"));
     menu(tr("mg_kadro_nereden"), [...gs.map(g => ['squad', tr("mg_gruptan", g.name), () => pickSquad(g)]), ...bs.map(r => ['pitch', tr("mg_tahtadan", r.name), () => fromBoard(r.data)])]);
   }
-  const blank = o => { const l = rows().sort(u.byDate)[0], p = l ? M.norm(l.data) : null; return M.norm({ date: iso(new Date()), len: p ? p.len : 45, n: p ? p.n : 2, ...o }); };
+  const blank = o => { const l = rows().sort(u.byDate)[0], p = l ? M.norm(l.data) : null; return M.norm({ date: iso(new Date()), len: p ? p.len : 45, n: p ? p.n : 2, gap: p ? p.gap : 0, ...o }); };
   function fromBoard(doc) {
     const x = T.normalize(T.clone(doc)); T.setFrame(x, 0); const mt = x.match || {}, m = blank({ ...mt, date: mt.date || iso(new Date()), opp: mt.opp || (x.teams.b.name === tr("rakip") ? '' : x.teams.b.name), sq: M.squadOf(x) }); if (!m.sq.length) return toast(tr("mg_tahtada_oyuncu_yok"));
     infoSheet(m, o => make(Object.assign(m, o), x), tr("mg_olustur"));
@@ -95,7 +97,12 @@ window.bttMatchDay = u => {
   function time() {
     if (!V) return; const el = $('.mg .ckt'); if (!el) return; const m = V.m, h = M.cur(m), s = M.secs(m, h), L0 = M.span(m, h) * 60, over = h >= 0 && s >= L0; el.textContent = M.clock(over ? L0 : s); const x = $('.mg .ov2'); x.textContent = over ? '+' + M.clock(s - L0) : ''; el.parentNode.classList.toggle('over', over);
     if (over && M.live(m) && !V.shown.has(h)) { V.shown.add(h); if (s - L0 < 5) { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); toast(tr("mg_sure_doldu", halfName(m, h))); } }
-    const st = M.stats(m); $$('[data-min]').forEach(e => { const t = tr("mg_dakika", M.mins((st.get(e.dataset.min) || { sec: 0 }).sec)); if (e.textContent !== t) e.textContent = t; });
+    advice(m); const st = M.stats(m); $$('[data-min]').forEach(e => { const t = tr("mg_dakika", M.mins((st.get(e.dataset.min) || { sec: 0 }).sec)); if (e.textContent !== t) e.textContent = t; });
+  }
+  /** Değişiklik önerisi: süre ilerledikçe yenilenir, vakti gelince telefon bir kez titrer. */
+  function advice(m) {
+    const box = $('[data-sug]'); if (!box) return; const x = M.suggest(m), k = x ? [x.out, x.in, x.due].join() : ''; if (box.dataset.k === k) return; box.dataset.k = k; const p = id => esc(pn(m.sq.find(q => q.id === id)));
+    box.innerHTML = x ? `<div class="sug ${x.due ? 'due' : ''}"><span><small>${tr(x.due ? "mg_oneri_vakti" : "mg_oneri")}</small><b>${tr("mg_oneri_metin", p(x.out), p(x.in))}</b></span><button type="button" class="btn" data-c="oneri">${tr("mg_uygula")}</button></div>` : ''; const b = $('[data-c]', box); if (b) b.onclick = () => act('oneri'); if (x && x.due && navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
   const EV = { goal: 'ball', own: 'ball', yellow: 'kart', y2: 'kart', red: 'kart', sub: 'swap', note: 'note' };
   function evText(m, e) {
@@ -106,8 +113,8 @@ window.bttMatchDay = u => {
   const marks = o => [o.goal && `<i class="gl">${ic('ball')}${o.goal > 1 ? o.goal : ''}</i>`, o.y && !o.red && '<i class="kt y"></i>', o.red && '<i class="kt r"></i>'].filter(Boolean).join('');
   function draw() {
     if (!V || !$('[data-top]')) return; const m = V.m, ph = M.phase(m), h = M.cur(m), st = M.stats(m), run = ph !== 'wait', b = (k, i, t, c = '') => `<button type="button" class="btn ${c}" data-c="${k}">${ic(i)}${t}</button>`; $('.lh h1').textContent = V.rec.name;
-    const main = { wait: b('start', 'whistle', tr("mg_baslat")), live: b('pause', 'pause', tr("mg_duraklat"), 'g') + b('end', 'whistle', tr("mg_devreyi_bitir")), pause: b('start', 'play', tr("mg_surdur")) + b('end', 'whistle', tr("mg_devreyi_bitir"), 'g'), break: h + 1 < m.n ? b('start', 'whistle', tr("mg_devreyi_baslat", halfName(m, h + 1))) + b('finish', 'all', tr("mg_maci_bitir"), 'g') : b('finish', 'all', tr("mg_maci_bitir")) + (m.per.length < 8 ? b('start', 'plus', tr("mg_uzat"), 'g') : ''), done: b('report', 'img', tr("mg_rapor")) + b('board', 'pitch', tr("mg_tahta"), 'g') }[ph];
-    $('[data-top]').innerHTML = `<div class="skr"><div class="skt">${sides(m).map(([n, g]) => `<span><small>${esc(n)}</small><b>${g}</b></span>`).join('<em>-</em>')}</div><div class="ckw" ${m.done ? 'hidden' : ''}><b class="ckt"></b><i class="ov2"></i></div><p>${esc(phaseText(m))}</p><div class="ctl">${main}</div></div>${!run || m.done ? '' : `<div class="kg ac">${[['goal:a', 'ball', tr("mg_gol_biz")], ['goal:b', 'ball', tr("mg_gol_rakip")], ['sub', 'swap', tr("mg_degisiklik")], ['card', 'kart', tr("mg_kart")], ['note', 'note', tr("mg_not")], ['board', 'pitch', tr("mg_tahta")]].map(([k, i, t]) => `<button type="button" data-c="${k}">${ic(i)}${t}</button>`).join('')}</div>`}`;
+    const main = { wait: b('start', 'whistle', tr("mg_baslat")), live: b('pause', 'pause', tr("mg_duraklat"), 'g') + b('end', 'whistle', tr("mg_devreyi_bitir")), pause: b('start', 'play', tr("mg_surdur")) + b('end', 'whistle', tr("mg_devreyi_bitir"), 'g'), break: h + 1 < m.n ? b('start', 'whistle', tr("mg_devreyi_baslat", halfName(m, h + 1))) + b('finish', 'all', tr("mg_maci_bitir"), 'g') : b('finish', 'all', tr("mg_maci_bitir")) + (m.per.length < 8 ? b('start', 'plus', tr("mg_uzat"), 'g') : ''), done: b('report', 'img', tr("mg_rapor")) + (M.score(m).a ? b('film', 'cube', tr("mg_ozet"), 'g') : '') + b('board', 'pitch', tr("mg_tahta"), 'g') }[ph];
+    $('[data-top]').innerHTML = `<div class="skr"><div class="skt">${sides(m).map(([n, g]) => `<span><small>${esc(n)}</small><b>${g}</b></span>`).join('<em>-</em>')}</div><div class="ckw" ${m.done ? 'hidden' : ''}><b class="ckt"></b><i class="ov2"></i></div><p>${esc(phaseText(m))}</p><div class="ctl">${main}</div></div><div data-sug></div>${!run || m.done ? '' : `<div class="kg ac">${[['goal:a', 'ball', tr("mg_gol_biz")], ['goal:b', 'ball', tr("mg_gol_rakip")], ['sub', 'swap', tr("mg_degisiklik")], ['card', 'kart', tr("mg_kart")], ['note', 'note', tr("mg_not")], ['board', 'pitch', tr("mg_tahta")]].map(([k, i, t]) => `<button type="button" data-c="${k}">${ic(i)}${t}</button>`).join('')}</div>`}`;
     const row = p => { const o = st.get(p.id); return `<div class="pl"><span class="av">${esc(p.no ?? '')}</span><button type="button" class="n" data-p="${p.id}"><b>${esc(p.name || tr("oyuncu_2"))}</b></button><span class="mks">${marks(o)}</span>${run ? `<span class="mn" data-min="${p.id}"></span>` : ''}</div>`; };
     const inn = m.sq.filter(p => st.get(p.id).on), ben = m.sq.filter(p => !st.get(p.id).on), ev = M.sorted(m).reverse(), box = (t, n, h0) => `<section class="sc"><header><h2>${t}</h2><span>${n}</span></header>${h0}</section>`;
     $('[data-body]').innerHTML = (run ? box(tr("mg_olaylar"), ev.length || '', ev.length ? `<div class="crd">${ev.map(e => { const [t, x] = evText(m, e); return `<button type="button" class="evr" data-e="${e.id}"><b>${M.minute(m, e.h, e.s)}'</b><i class="e-${e.k}">${ic(EV[e.k])}</i><span><b>${esc(t)}</b><small>${esc(x)}</small></span></button>`; }).join('')}</div>` : `<p class="note">${tr("mg_olay_yok")}</p>`) : `<p class="note">${tr("mg_kadro_degis")}</p>`) + box(run ? tr("mg_sahada") : tr("mg_ilk_kadro"), inn.length, `<div class="crd">${inn.map(row).join('')}</div>`) + (ben.length ? box(tr("yedekler"), ben.length, `<div class="crd">${ben.map(row).join('')}</div>`) : '');
@@ -119,7 +126,7 @@ window.bttMatchDay = u => {
     const m = V.m; if (k === 'start') { M.start(m); save(); return draw(); } if (k === 'pause') { M.pause(m); save(); return draw(); }
     if (k === 'end') return confirmBox(tr("mg_devreyi_bitir"), tr("mg_devre_bitsin", halfName(m, M.cur(m))), tr("mg_bitir"), () => { M.endHalf(m); save(); draw(); });
     if (k === 'finish') return confirmBox(tr("mg_maci_bitir"), tr("mg_mac_bitsin", scoreText(m)), tr("mg_bitir"), () => { M.finish(m); save(); draw(); scrollTo(0, 0); });
-    const t = M.at(m); if (k === 'goal:a') return goal(t); if (k === 'goal:b') return add({ k: 'goal', t: 'b', ...t }); if (k === 'sub') return sub(t); if (k === 'card') return card(t); if (k === 'board') return board(V.rec, m); if (k === 'report') return out.matchReport(m, reportData(m));
+    const t = M.at(m); if (k === 'goal:a') return goal(t); if (k === 'goal:b') return add({ k: 'goal', t: 'b', ...t }); if (k === 'sub') return sub(t); if (k === 'card') return card(t); if (k === 'board') return board(V.rec, m); if (k === 'film') return summary(V.rec, m, true); if (k === 'oneri') { const x = M.suggest(m); return x && add({ k: 'sub', t: 'a', p: x.out, q: x.in, ...t }); } if (k === 'report') return out.matchReport(m, reportData(m));
     if (k === 'note') return ask(tr("mg_not"), tr("mg_not_yaz"), '', n => add({ k: 'note', t: 'a', n, ...t }), { max: 200, area: true });
   }
   /** Olayı yazar. Dakika, düğmeye ilk basıldığı andır; oyuncu seçerken geçen süre eklenmez. */
