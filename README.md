@@ -64,6 +64,14 @@ Uzun sürerse parçalara bölüp aynı anda çalıştır: `BTT_DILIM=1/3`, `2/3`
 
 Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır (`npm i -D playwright` ve `npx playwright install chromium` gerekir).
 
+## Ödev ve canlı ortak tahta (1.8.0)
+
+- **Ödev** (`www/js/odev.js`): tahta gruba gönderilir. Oyuncu üyeliksiz, grubun bağlantısından izler; hoca kimin izlediğini ve bildiğini görür. Yalnız kısa ad gider, veli izni onaylanmadan gönderilmez.
+- **Oyuncu sayfası** webfabrik-yonetim deposunda `site/izle/` klasöründedir ve buradaki tahta ile 3D dosyalarını kullanır. `core`, `orders`, `olcu`, `show`, `view3d`, `figur`, `beden`, `lang` ya da `css` değişip sürüm artınca `araclar/izle-paketi.sh ../webfabrik-yonetim` çalıştırılır, sunucu paketi yeniden hazırlanır.
+- **Canlı tahta** (`www/js/canli.js`): tahta parçalara ayrılır, yalnız değişenler gidip gelir. Karşıdan gelen metin `core.clean` ile temizlenir. Katılanın telefonuna tahta yazılmaz (`E.guest`).
+- **Android:** telefonun genel bulut yedeği kapalıdır (`allowBackup=false`); oyuncu bilgisi ve oturum anahtarı oraya karışmaz.
+- Test: `tests/ekip.cjs` (iki telefon ve oyuncu tarayıcısı, gerçek API).
+
 ## Yeni özellikler (1.7.0)
 
 - **Fotoğraftan tahta** (`www/js/foto.js`): kâğıttaki diziliş telefonda okunur, fotoğraf dışarı gitmez ve saklanmaz. Köşeler bulunur, saha düzeltilir, yuvarlaklar ve çarpılar aranır. Hoca köşeleri ve bulunanları onaylar. Oklar okunmaz. Görüntü işleme saf JavaScript'tir, `tests/yardim/kagit.cjs` yapay kâğıt fotoğrafı üretir.

@@ -456,12 +456,13 @@
 
   // ---------- 3 boyut ----------
   let lib3 = null;
+  const BASE = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : 'js/'; // öbür dosyalar bununla aynı klasörde
   /** 3D dosyaları yalnız ilk 3D açılışında yüklenir (uygulamanın içinden, internetsiz). */
   function load3() {
     const one = f =>
       new Promise((ok, no) => {
         const s = document.createElement('script');
-        s.src = `js/${f}.js`;
+        s.src = BASE + f + '.js';
         s.onload = () => ok();
         s.onerror = () => {
           s.remove();

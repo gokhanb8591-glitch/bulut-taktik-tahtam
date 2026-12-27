@@ -422,6 +422,15 @@
         }
       }
   }
+  /** Başka telefondan gelen tahta: metinlerdeki HTML işaretleri ayıklanır, tuhaf kimlikli öğeler atılır. Böylece gelen yazı ekranda komut olarak çalışamaz. */
+  function clean(v, deep = 0) {
+    if (typeof v === 'string') return v.replace(/[<>"`]/g, '').slice(0, 4000);
+    if (Array.isArray(v)) return deep > 8 ? [] : v.map(x => clean(x, deep + 1));
+    if (!v || typeof v !== 'object') return v;
+    const o = {};
+    if (deep < 9) for (const k of Object.keys(v)) if (/^\w{1,30}$/.test(k) && k !== '__proto__') o[k] = clean(v[k], deep + 1);
+    return o;
+  }
   function normalize(d) {
     const n = newDoc();
     d = d && typeof d === 'object' ? d : {};
@@ -2699,6 +2708,7 @@
     iid,
     newDoc,
     normalize,
+    clean,
     makeView,
     toV,
     fromV,

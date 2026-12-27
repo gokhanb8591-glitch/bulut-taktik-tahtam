@@ -87,6 +87,22 @@ window.bttOut = u => {
       if (!/cancel/i.test(String(e && e.message))) throw e;
     }
   }
+  /** Yazı ya da bağlantı: önce WhatsApp, yoksa genel paylaşma penceresi. */
+  async function sendText(text) {
+    const P = NATIVE();
+    try {
+      if (P) {
+        const r = P.Paylas && (await P.Paylas.whatsapp({ text }).catch(() => null));
+        if (!r || !r.ok) await P.Share.share({ text });
+      } else if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        toast(tr("kopyalandi"));
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError' && !/cancel/i.test(String(e && e.message))) toast(tr("paylasilamadi"));
+    }
+  }
   const mb = b => (b.size / 1048576).toLocaleString(BTT_LOCALE, { maximumFractionDigits: 1 }) + ' MB';
   function give(blob, name, back, note = '', wa = false) {
     const url = URL.createObjectURL(blob),
@@ -1191,6 +1207,7 @@ window.bttOut = u => {
     ]);
   }
   return {
+    sendText,
     give,
     pdf,
     wrap,

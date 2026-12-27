@@ -879,12 +879,14 @@
     } catch (_) {}
   };
 
-  function openEditor(rec, ro) {
+  /** guest: başka hocanın canlı tahtası; bu telefona yazılmaz. */
+  function openEditor(rec, ro, guest) {
     if (!rec) return;
     closeSheet();
     E = {
       rec,
       ro: !!ro,
+      guest: !!guest,
       doc: T.normalize(T.clone(rec.data)),
       sel: new Set(),
       tool: 'sel',
@@ -920,6 +922,7 @@
     if (!E) return;
     stop();
     finishPoly(true);
+    CL.leave(E);
     E.ro_.disconnect();
     leave3();
     E = null;
@@ -931,6 +934,7 @@
     if (!E) return;
     stop();
     finishPoly(true);
+    CL.leave(E);
     E.ro_.disconnect();
     leave3();
     E = null;
@@ -1163,6 +1167,7 @@
   }
   /** Tahtanın üstüne gelenler: seçim, tutamaçlar, sürüklenen komut. İki görünümde de aynı. */
   function over(g, d, w) {
+    CL.marks(g, d, w);
     if (!E.ro) absMarks(g, d, w);
     if (E.poly) {
       const p = E.poly.p.map(q => T.toV(w, ...q));
@@ -1319,6 +1324,7 @@
     save();
     bars();
     paint();
+    CL.poke();
   }
   // ---------- Oynatma ----------
   const frames = () => (E.doc.frames || []).length;
@@ -1518,7 +1524,7 @@
       full: true,
       order,
       quiz,
-      voice: quiz ? null : { ok: it => !!E && !E.ro && !!it && it.id === E.rec.uid && !it.lib, save: saveVoice },
+      voice: quiz ? null : { ok: it => !!E && !E.ro && !E.guest && !!it && it.id === E.rec.uid && !it.lib, save: saveVoice },
       players: photo,
       warm: OUT.warm,
       onClose: () => {
@@ -1646,6 +1652,7 @@
     save();
     bars();
     paint();
+    CL.poke();
   }
   const revert = () => {
     E.doc = T.normalize(JSON.parse(E.snap));
@@ -1653,7 +1660,7 @@
   function save(extra) {
     // Yazmalar sıraya girer; beklerken gelen yeni hâl eskisinin yerine geçer.
     const e = E;
-    if (e.ro) return;
+    if (e.ro || e.guest) return;
     e.extra = { ...e.extra, ...extra };
     if (e.queued) return;
     e.queued = true;
@@ -1724,7 +1731,7 @@
     n.textContent = r.name;
     const d = $('.top .dot');
     d.className = 'dot ' + window.bttSync.dot();
-    d.hidden = E.ro;
+    d.hidden = E.ro || E.guest;
     d.title = stateText();
   }
   const TOOLS = [
@@ -1885,6 +1892,15 @@
       });
     }
     if (E.ro) return;
+    if (E.guest)
+      return a === 'name'
+        ? CL.info()
+        : menu(E.rec.name, [
+            ['live', tr("ct_baslik"), CL.info],
+            ['task', tr("gorevler_kim_ne_yapacak"), () => jobsSheet()],
+            ['copy', tr("ct_kopya"), () => copyRec({ ...E.rec, data: E.doc, folder: null }).then(() => toast(tr("kopya_olusturuldu")))],
+            ['all', tr("hepsini_sec"), selectAll],
+          ]);
     const rename = () => ask(tr("tahta_adi"), tr("ad"), E.rec.name, n => save({ name: n }));
     if (a === 'name') return rename();
     stop();
@@ -1893,6 +1909,10 @@
       ['task', tr("gorevler_kim_ne_yapacak"), () => jobsSheet()],
       E.rec.kind === 'board' &&
         E.doc.pitch.type !== 'photo' && ['quiz', tr("taktik_sorulari_takima_izlet_ve_sor"), () => GO.open({ rec: E.rec, doc: E.doc, commit })],
+      E.rec.kind === 'board' && E.doc.pitch.type !== 'photo' && window.bttUye.enabled() && ['share', tr("od_menu"), () => OD.send({ rec: E.rec, doc: E.doc })],
+      E.rec.kind === 'board' &&
+        E.doc.pitch.type !== 'photo' &&
+        window.bttUye.enabled() && ['live', CL.active(E) ? tr("ct_menu_acik") : tr("ct_menu"), () => (CL.active(E) ? CL.info() : CL.start(E))],
       ['mic', E.doc.voice ? tr("sesli_anlatim_var") : tr("sesli_anlatim_kaydet"), voiceMenu],
       ['flag', E.doc.sp ? tr("duran_top_defteri_2", T.SETPIECES[E.doc.sp]) : tr("duran_top_defterine_ekle"), setPieceSheet],
       ['text', tr("adini_degistir"), rename],
@@ -2516,6 +2536,7 @@
     finishPoly(true);
     e.chain.then(() => {
       if (E !== e) return;
+      CL.leave(E);
       E.ro_.disconnect();
       leave3();
       openEditor(r);
@@ -4133,6 +4154,8 @@
     paint: () => paint(),
     attend: () => YK.open(),
     tour: () => tour(),
+    tasks: () => OD.results(),
+    join: () => CL.joinSheet(),
     karne: g => KR.open(g),
     list: () => {
       if (!E && !SUB()) renderList();
@@ -4260,6 +4283,49 @@
   const SZ = window.bttSezon({ S, ST, $, $$, esc, ic, toast, sheet, closeSheet, confirmBox, seg, on, menu, recs, PL, fail, karne: (g, p) => KR.open(g, p) });
   const KR = window.bttKarne({ S, ST, OUT, $, esc, ic, toast, sheet, closeSheet, seg, on, fail, recs, coach: () => SH.coach() });
   const FT = window.bttFoto({ $, $$, ic, esc, toast, sheet, closeSheet, seg, on, fail, club: () => S.club, make: d => ST.create({ kind: 'board', name: tr("ft_ad", when(Date.now())), data: d, folder: L.folder || null }).then(openEditor).catch(fail) });
+  const OD = window.bttOdev({ S, U: window.bttUye, $, $$, esc, ic, toast, sheet, closeSheet, confirmBox, fail, seg, on, when, coach: () => SH.coach(), send: OUT.sendText });
+  const CL = window.bttCanli({
+    ST,
+    U: window.bttUye,
+    $,
+    esc,
+    ic,
+    toast,
+    sheet,
+    closeSheet,
+    fail,
+    send: OUT.sendText,
+    ed: () => E,
+    busy: () => !!sheetEl || !!SHOW,
+    close: goBack,
+    paint: () => paint(),
+    open: r => {
+      openEditor(r, false, true);
+      return E;
+    },
+    /** Karşıdan gelen değişiklik. Geri al listesindeki hâllere de işlenir: benim geri almam öbür hocanın yaptığını silmez. */
+    put(e, d, whole, ops) {
+      if (E !== e) return;
+      const up = l => l.slice(-25).map(x => JSON.stringify(window.bttCanli.G.apply(JSON.parse(x), ops)));
+      if (whole) {
+        e.undo.push(e.snap);
+        e.redo = [];
+      } else {
+        e.undo = up(e.undo);
+        e.redo = up(e.redo);
+      }
+      const p = e.doc.pitch;
+      e.doc = d;
+      e.snap = JSON.stringify(d);
+      if (p.type !== d.pitch.type || p.orient !== d.pitch.orient) e.cam = { z: 1, x: 0, y: 0 };
+      const has = new Set(d.items.map(i => i.id));
+      e.sel = new Set([...e.sel].filter(i => has.has(i)));
+      cam();
+      save();
+      bars();
+      paint();
+    },
+  });
   const TN = window.bttTanitim({ T, $, $$, ic, photo });
   /** Tanıtımın sonunda seçilen ilk iş. */
   const tour = () =>
