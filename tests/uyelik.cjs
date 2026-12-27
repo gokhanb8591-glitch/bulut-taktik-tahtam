@@ -8,7 +8,7 @@ const mails = to => fs.readdirSync(MAIL).sort().map(f => JSON.parse(fs.readFileS
 const sql = q => execSync(`${SQL} "${q}"`);
 (async () => {
   const br = await chromium.launch(), opt = { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, bypassCSP: true }, errs = [];
-  const open = async c => { const q = await c.newPage(); q.setDefaultTimeout(8000); await q.addInitScript(a => { window.BTT_API = a; }, API); q.on('pageerror', e => errs.push(e.message)); await q.goto(B + '/index.html'); return q; };
+  const open = async c => { const q = await c.newPage(); q.setDefaultTimeout(8000); await q.addInitScript(a => { try { localStorage.btt_tanitim = '1'; } catch (_) {} window.BTT_API = a; }, API); q.on('pageerror', e => errs.push(e.message)); await q.goto(B + '/index.html'); return q; };
   // Yönetici ve uygulama kaydı (yönetim uygulamasının yaptığı iş)
   let admin = (await call('POST', '/v1/auth/register', { email: 'yonetici@example.com', password: 'yonetici-sifre-1', name: 'Yönetici' })).token; await call('POST', '/v1/auth/verify', { code: code('yonetici@example.com') }, admin);
   const appId = (await call('POST', '/v1/admin/apps', { slug: SLUG, name: 'Bulut Taktik Tahtam', pkg: 'com.buluttaktik.tahtam', trialHours: 168, prices: { w: 299, m: 599, y: 2599 } }, admin)).app.id;

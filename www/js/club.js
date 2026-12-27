@@ -2,7 +2,7 @@
 window.bttClubUi = u => {
   'use strict';
   const { T, ST, S, SH, OUT, $, $$, esc, ic, toast, sheet, closeSheet, menu, ask, confirmBox, fail, seg, on, app } = u;
-  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.6.0';
+  const APP = tr("bulut_taktik_tahtam"), VERSION = '1.7.0';
   const COLORS = ['#D62828', '#E85D04', '#F4B400', '#FFD43B', '#1B9E5A', '#0B6E4F', '#16C7D9', '#1D5FD6', '#0B2B5C', '#6A3FB5', '#C2185B', '#7A1F2B', '#111820', '#5F6B73', '#FFFFFF'];
   const POS = [['goalkeeper', tr("kaleci")], ['defender', tr("defans")], ['midfielder', tr("orta_saha")], ['forward', tr("forvet")]], posName = k => (POS.find(p => p[0] === k) || ['', ''])[1];
   const hex = v => { v = String(v || '').trim().toUpperCase(); if (/^[0-9A-F]{6}$/.test(v)) v = '#' + v; return /^#[0-9A-F]{6}$/.test(v) ? v : null; };
@@ -76,7 +76,7 @@ ${cur ? `<div class="rh"><h4>${esc(cur.name)}</h4><button type="button" class="i
     on(s, 'g', v => { R.g = v; roster(); });
     $$('[data-ng]', s).forEach(b => b.onclick = () => ask(tr("yeni_grup"), tr("grup_adi"), '', n => { const g = groups(), id = 'g' + T.iid(); g.push({ id, name: n, players: [] }); R.g = id; saveGroups(g).then(roster); }, { btn: tr("ekle"), max: 40 }));
     if (!cur) return;
-    $('[data-gm]', s).onclick = () => menu(cur.name, [['text', tr("adini_degistir"), () => ask(tr("grup_adi"), tr("ad"), cur.name, n => { const g = groups(); g.find(x => x.id === cur.id).name = n; saveGroups(g).then(roster); }, { max: 40 })], ['del', tr("grubu_sil"), () => confirmBox(tr("grubu_sil"), tr("ve_icindeki_oyuncu_kadrodan_silinir_tahtalar", cur.name, cur.players.length), tr("sil"), () => saveGroups(groups().filter(x => x.id !== cur.id)).then(roster)), true], ['back', tr("kadroya_don"), roster]]);
+    $('[data-gm]', s).onclick = () => menu(cur.name, [cur.players.length && ['list', tr("kr_grup_menu"), () => u.karne(cur.id)], ['text', tr("adini_degistir"), () => ask(tr("grup_adi"), tr("ad"), cur.name, n => { const g = groups(); g.find(x => x.id === cur.id).name = n; saveGroups(g).then(roster); }, { max: 40 })], ['del', tr("grubu_sil"), () => confirmBox(tr("grubu_sil"), tr("ve_icindeki_oyuncu_kadrodan_silinir_tahtalar", cur.name, cur.players.length), tr("sil"), () => saveGroups(groups().filter(x => x.id !== cur.id)).then(roster)), true], ['back', tr("kadroya_don"), roster]]);
     on(s, 'p', id => player(cur.id, id)); $('[data-np]', s).onclick = () => player(cur.id, null); $('[data-many]', s).onclick = () => many(cur.id);
   }
   function player(gid, pid) {
@@ -153,6 +153,6 @@ ${cur ? `<div class="rh"><h4>${esc(cur.name)}</h4><button type="button" class="i
     sheet(tr("hakkinda"), `<div class="ab"><img src="img/logo.png" alt="" width="96" height="96"><b>${APP}</b><small>${tr("surum", VERSION)}</small></div><p class="tx">${tr("antrenorler_icin_taktik_tahtasi_dizilis_cizi")}</p><p class="note">${tr("telefonu_degistirmeden_ya_da_uygulamayi_silm")}</p><h4>${tr("acik_kaynak_lisanslari")}</h4><p class="note"><b>${tr("three_js")}</b> ${tr("copyright_2010_2026_three_js_authors")}<br><b>${tr("capacitor")}</b> ${tr("copyright_2017_present_drifty_co_mit")}</p><details class="lic"><summary>${tr("mit_lisans_metni")}</summary><p>${esc(MIT)}</p></details>${maker()}`);
   }
 
-  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['all', tr("yk_baslik"), () => u.attend()], window.bttUye.enabled() && ['restore', tr("ye_baslik"), cloud], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())]].concat(window.bttUye.enabled() ? [['squad', tr("uy_hesap_baslik"), () => window.bttUye.account()]] : [], [['info', tr("hakkinda"), about]]));
+  const open = () => menu(S.club.name, [['edit', tr("kulup_bilgileri"), edit], ['squad', tr("kadro_ve_gruplar"), roster], ['all', tr("yk_baslik"), () => u.attend()], window.bttUye.enabled() && ['restore', tr("ye_baslik"), cloud], ['down', tr("yedek_al"), backup], ['restore', tr("yedekten_yukle"), () => confirmBox(tr("yedekten_yukle"), tr("yedekteki_kayitlar_bu_cihazdakilere_eklenir_"), tr("dosya_sec"), () => restore())]].concat(window.bttUye.enabled() ? [['squad', tr("uy_hesap_baslik"), () => window.bttUye.account()]] : [], [['play', tr("tn_menu"), () => u.tour()], ['info', tr("hakkinda"), about]]));
   return { offer, load, badge, setup, menu: open, roster, edit, about, maker };
 };

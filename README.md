@@ -64,6 +64,13 @@ Uzun sürerse parçalara bölüp aynı anda çalıştır: `BTT_DILIM=1/3`, `2/3`
 
 Arayüz testleri Playwright ile telefon boyutunda, dokunmatik olarak çalışır (`npm i -D playwright` ve `npx playwright install chromium` gerekir).
 
+## Yeni özellikler (1.7.0)
+
+- **Fotoğraftan tahta** (`www/js/foto.js`): kâğıttaki diziliş telefonda okunur, fotoğraf dışarı gitmez ve saklanmaz. Köşeler bulunur, saha düzeltilir, yuvarlaklar ve çarpılar aranır. Hoca köşeleri ve bulunanları onaylar. Oklar okunmaz. Görüntü işleme saf JavaScript'tir, `tests/yardim/kagit.cjs` yapay kâğıt fotoğrafı üretir.
+- **Gelişim karnesi** (`www/js/karne.js`): yoklama, maç ve hedeflerden oyuncu başına bir A4 sayfa. Hocanın notu ve fotoğraf ancak işaretlenirse girer.
+- **Tanıtım** (`www/js/tanitim.js`): ilk kurulumda bir kez açılır (`btt_tanitim`), kulüp menüsünden yeniden açılır.
+- **WhatsApp'a gönder**: paylaş menüsünün ilk satırı. Android'de `PaylasPlugin.java` dosyayı doğrudan WhatsApp'a verir; yalnız önbellekteki `paylas/` klasöründen dosya kabul eder.
+
 ## Komutlar ve 3D'de çalışma (1.6.0)
 
 - "Komut" aracında oyuncuya dokunup 41 komuttan biri verilir ya da oyuncudan sürüklenir; "Tümü" bütün komutları açar. "Takıma komut" bütün takıma verir. Çoklu seçimde aynı komut birkaç oyuncuya birden verilir.

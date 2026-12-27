@@ -70,11 +70,17 @@ window.bttOut = u => {
       ? c.Plugins
       : null;
   };
-  async function toApp(blob, name) {
+  /** to 'whatsapp': dosya doğrudan WhatsApp'ta açılır; yüklü değilse genel paylaşma penceresi gelir. */
+  async function toApp(blob, name, to) {
     const P = NATIVE(),
       path = 'paylas/' + name;
     await P.Filesystem.writeFile({ path, data: await b64(blob), directory: 'CACHE', recursive: true });
     const { uri } = await P.Filesystem.getUri({ path, directory: 'CACHE' });
+    if (to === 'whatsapp' && P.Paylas) {
+      const r = await P.Paylas.whatsapp({ uri, type: blob.type.split(';')[0] }).catch(() => null);
+      if (r && r.ok) return;
+      toast(tr("wa_yok"));
+    }
     try {
       await P.Share.share({ title: name, files: [uri] });
     } catch (e) {
@@ -82,7 +88,7 @@ window.bttOut = u => {
     }
   }
   const mb = b => (b.size / 1048576).toLocaleString(BTT_LOCALE, { maximumFractionDigits: 1 }) + ' MB';
-  function give(blob, name, back, note = '') {
+  function give(blob, name, back, note = '', wa = false) {
     const url = URL.createObjectURL(blob),
       file = new File([blob], name, { type: blob.type.split(';')[0] }),
       inApp = !!NATIVE(),
@@ -98,7 +104,7 @@ window.bttOut = u => {
       {
         onClose: () => setTimeout(() => URL.revokeObjectURL(url), 60000),
         footer: inApp
-          ? `<button type="button" class="btn" data-sh>${tr("paylas_ya_da_kaydet")}</button>`
+          ? `<button type="button" class="btn g" data-sh>${tr("paylas_ya_da_kaydet")}</button><button type="button" class="btn wa" data-wa>${ic('wa')} WhatsApp</button>`
           : can
             ? `<button type="button" class="btn g" data-dl>${tr("indir")}</button><button type="button" class="btn" data-sh>${tr("paylas")}</button>`
             : `<button type="button" class="btn" data-dl>${tr("indir")}</button>`,
@@ -117,6 +123,11 @@ window.bttOut = u => {
         a.remove();
       };
     if (k) k.onclick = back;
+    const w = $('[data-wa]', s);
+    if (w) {
+      w.onclick = () => toApp(blob, name, 'whatsapp').catch(fail);
+      if (wa) w.click();
+    }
     if (h)
       h.onclick = () =>
         inApp
@@ -361,7 +372,7 @@ window.bttOut = u => {
       });
     };
   }
-  async function record(doc, name, sp) {
+  async function record(doc, name, sp, wa) {
     busy(tr("video_hazirlaniyor"));
     const [W, H] = VID[F.ratio],
       c = canvas(W, H),
@@ -388,7 +399,7 @@ window.bttOut = u => {
       g.getImageData(0, 0, 1, 1);
     } catch (_) {
       end();
-      return record({ ...doc, show: { ...doc.show, photos: false } }, name, sp);
+      return record({ ...doc, show: { ...doc.show, photos: false } }, name, sp, wa);
     }
     let t = 0,
       cel = 0;
@@ -410,15 +421,34 @@ window.bttOut = u => {
       put();
       return t >= n - 1 && cel >= tail(doc);
     }).finally(end);
-    if (blob) giveVideo(blob, tag(doc, name), () => movie(doc, name, sp));
+    if (blob) giveVideo(blob, tag(doc, name), () => movie(doc, name, sp), wa);
   }
-  const giveVideo = (blob, name, back) => {
+  /** Tek dokunuş: soru sormadan dik video hazırlanır ve WhatsApp açılır. Hareket yoksa görsel gider. */
+  function whatsapp(doc, name) {
+    F.ratio = '9:16';
+    V3.d3 = doc.pitch.type !== 'photo';
+    V3.cam = V3.cam || (V3.pose ? 'cur' : 'goal');
+    const er = e => {
+      closeSheet();
+      fail(e);
+    };
+    if (doc.frames && mime() && HTMLCanvasElement.prototype.captureStream) {
+      SH.sound.wake();
+      return record(doc, name, 1, true).catch(er);
+    }
+    busy(tr("gorsel_hazirlaniyor"));
+    still(doc, name, 1080, 1440)
+      .then(b => give(b, fileName(tag(doc, name), 'png'), () => image(doc, name), '', true))
+      .catch(er);
+  }
+  const giveVideo = (blob, name, back, wa) => {
     const mp4 = blob.type === 'video/mp4';
     give(
       blob,
       fileName(name, mp4 ? 'mp4' : 'webm'),
       back,
-      mp4 ? '' : 'WebM biçiminde. iPhone ve WhatsApp açmayabilir; o durumda bağlantı paylaş.',
+      mp4 ? '' : tr("wa_webm"),
+      wa && mp4,
     );
   };
   /** Tuvali videoya çeker: step(dt, geçen sn, ses var mı) her karede çizer, bitince true döner. Vazgeçilirse ya da ekran kapanırsa null. */
@@ -1151,6 +1181,7 @@ window.bttOut = u => {
     Object.assign(V3, { d3: !!pose, pose, cam: '', who: doc.coach || SH.coach() });
     const flat = doc.pitch.type === 'photo';
     menu(pose ? tr("3d_paylas") : show ? tr("paylas") : tr("paylas_ve_sun"), [
+      ['wa', doc.frames ? tr("wa_video") : tr("wa_gorsel"), () => whatsapp(doc, rec.name)],
       !show && ['play', tr("sunum_modu"), present],
       !show && !flat && ['cube', tr("3d_gorunum"), d3],
       ['img', tr("gorsel_olarak_cikar_png"), () => image(doc, rec.name)],
@@ -1161,6 +1192,9 @@ window.bttOut = u => {
   }
   return {
     give,
+    pdf,
+    wrap,
+    fileName,
     giveVideo,
     roll,
     logo,

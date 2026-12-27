@@ -16,7 +16,7 @@ async function member(email) {
 /** Yeni telefon: kendi deposu olan ayrı tarayıcı oturumu. */
 async function phone(who) {
   const cx = await br.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, bypassCSP: true }), p = await cx.newPage(); p.setDefaultTimeout(9000);
-  await p.addInitScript(a => { window.BTT_API = a; window.BTT_SYNC_MS = 150; }, API); p.on('pageerror', e => errs.push(e.message)); await p.goto(B + '/index.html');
+  await p.addInitScript(a => { try { localStorage.btt_tanitim = '1'; } catch (_) {} window.BTT_API = a; window.BTT_SYNC_MS = 150; }, API); p.on('pageerror', e => errs.push(e.message)); await p.goto(B + '/index.html');
   p.tap1 = async q => { const l = p.locator(q).first(); await l.scrollIntoViewIfNeeded(); await l.tap(); await p.waitForTimeout(120); };
   p.login = async m => { await p.fill('.uy [data-k=email]', m.email); await p.fill('.uy [data-k=password]', PW); await p.tap1('.uy [type=submit]'); };
   p.offline = async on => on ? p.route(API + '/**', r => r.abort()) : p.unroute(API + '/**');

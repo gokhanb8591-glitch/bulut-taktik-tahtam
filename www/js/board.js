@@ -13,6 +13,9 @@
     POS = { goalkeeper: tr("kaleci"), defender: tr("defans"), midfielder: tr("orta_saha"), forward: tr("forvet") };
   // Uygulamaya özgü çizilmiş simgeler (24×24).
   const IC = {
+    wa: '<path d="M4 20l1.200-4A8.300 8.300 0 1 1 8.300 18.900z"/><path d="M9 8.300c-.6 2.800 3.700 7 6.500 6.300l.6-1.700-2-1-.9.900c-1-.4-2-1.400-2.300-2.300l.9-.9-1-2z"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
     live: '<circle cx="12" cy="12" r="2.6"/><path d="M7 7a7 7 0 000 10M17 7a7 7 0 010 10M4 4.200a11 11 0 000 15.600M20 4.200a11 11 0 010 15.600"/>',
     dist: '<path d="M4 8v8M20 8v8M4 12h16"/>',
     lens: '<path d="M3 20l5-7 4 4 8-12"/><circle cx="8" cy="13" r="1.6"/><circle cx="12" cy="17" r="1.6"/><path d="M15 5h5v5"/>',
@@ -798,7 +801,7 @@
       ];
     const s = sheet(
       tr("yeni_tahta"),
-      `<div class="pt">${P.map((p, i) => `<button type="button" data-p="${i}"><canvas></canvas>${p[0]}</button>`).join('')}</div>${done ? '' : `<button type="button" class="mi" data-aib>${ic('wand')}<span>${tr("yazarak_idman_hazirlat_yas_sayi_konu")}</span></button>`}${done ? '' : `<button type="button" class="mi" data-hz>${ic('book')}<span>${tr("hazir_calismalar_yasa_gore_calisma", window.bttHazir.recs.length)}</span></button>`}<button type="button" class="mi" data-ph>${ic('img')}<span>${tr("fotograf_ustune_ciz")}</span></button>${done ? '' : `<button type="button" class="mi" data-vi>${ic('video')}<span>${tr("mac_videosu_ustune_ciz")}</span></button>`}<button type="button" class="mi" data-pl>${ic('cmd')}<span>${tr("hazir_harekete_basla_oyun_3d_hareketli", T.READY.length)}</span></button>${tpls.length ? `<h4>${tr("sablonlarim")}</h4>${tpls.map(r => `<button type="button" class="mi" data-t="${r.uid}">${ic('star')}<span>${esc(r.name)}</span></button>`).join('')}` : ''}`,
+      `<div class="pt">${P.map((p, i) => `<button type="button" data-p="${i}"><canvas></canvas>${p[0]}</button>`).join('')}</div>${done ? '' : `<button type="button" class="mi" data-aib>${ic('wand')}<span>${tr("yazarak_idman_hazirlat_yas_sayi_konu")}</span></button>`}${done ? '' : `<button type="button" class="mi" data-hz>${ic('book')}<span>${tr("hazir_calismalar_yasa_gore_calisma", window.bttHazir.recs.length)}</span></button>`}${done ? '' : `<button type="button" class="mi" data-ft>${ic('cam')}<span>${tr("ft_menu")}</span></button>`}<button type="button" class="mi" data-ph>${ic('img')}<span>${tr("fotograf_ustune_ciz")}</span></button>${done ? '' : `<button type="button" class="mi" data-vi>${ic('video')}<span>${tr("mac_videosu_ustune_ciz")}</span></button>`}<button type="button" class="mi" data-pl>${ic('cmd')}<span>${tr("hazir_harekete_basla_oyun_3d_hareketli", T.READY.length)}</span></button>${tpls.length ? `<h4>${tr("sablonlarim")}</h4>${tpls.map(r => `<button type="button" class="mi" data-t="${r.uid}">${ic('star')}<span>${esc(r.name)}</span></button>`).join('')}` : ''}`,
     );
     const orient = innerWidth > innerHeight ? 'h' : 'v',
       mk = p => {
@@ -810,6 +813,10 @@
       $('[data-hz]', s).onclick = () => {
         closeSheet();
         PL.showReady();
+      };
+      $('[data-ft]', s).onclick = () => {
+        closeSheet();
+        FT.open();
       };
       $('[data-aib]', s).onclick = () => AI.open();
       $('[data-vi]', s).onclick = () => {
@@ -955,6 +962,7 @@
   });
   /** Uygulamadaki geri tuşu: işlendi ise true. */
   window.bttBack = () => {
+    if (TN.showing()) return TN.close(), true;
     if (VI.isOpen() && !sheetEl) {
       VI.back();
       return true;
@@ -4124,6 +4132,8 @@
     app,
     paint: () => paint(),
     attend: () => YK.open(),
+    tour: () => tour(),
+    karne: g => KR.open(g),
     list: () => {
       if (!E && !SUB()) renderList();
     },
@@ -4247,7 +4257,22 @@
   /** Listenin üstünde açık duran ekran: seans ya da maç. */
   const SUB = () => (MD.open() ? MD : PL.open() ? PL : null);
   const YK = window.bttYoklama({ S, ST, $, $$, esc, ic, toast, sheet, closeSheet, confirmBox, on, fail, roster: () => CLUB.roster() });
-  const SZ = window.bttSezon({ S, ST, $, $$, esc, ic, toast, sheet, closeSheet, confirmBox, seg, on, menu, recs, PL, fail });
+  const SZ = window.bttSezon({ S, ST, $, $$, esc, ic, toast, sheet, closeSheet, confirmBox, seg, on, menu, recs, PL, fail, karne: (g, p) => KR.open(g, p) });
+  const KR = window.bttKarne({ S, ST, OUT, $, esc, ic, toast, sheet, closeSheet, seg, on, fail, recs, coach: () => SH.coach() });
+  const FT = window.bttFoto({ $, $$, ic, esc, toast, sheet, closeSheet, seg, on, fail, club: () => S.club, make: d => ST.create({ kind: 'board', name: tr("ft_ad", when(Date.now())), data: d, folder: L.folder || null }).then(openEditor).catch(fail) });
+  const TN = window.bttTanitim({ T, $, $$, ic, photo });
+  /** Tanıtımın sonunda seçilen ilk iş. */
+  const tour = () =>
+    TN.open(a => {
+      if (a === 'plays')
+        playsSheet(null, r => {
+          openEditor(r);
+          setTool('cmd');
+        });
+      else if (a === 'new') newSheet();
+      else if (a === 'squad') CLUB.roster();
+      else CLUB.offer();
+    });
 
   // ---------- Başlat ----------
   history.replaceState({}, '');
@@ -4261,7 +4286,15 @@
     .then(() => ST.start(window.bttUye.uid()))
     .then(() => window.bttSync.begin())
     .then(() => CLUB.load())
-    .then(() => (S.club ? home() : CLUB.setup(home)))
+    .then(() =>
+      S.club
+        ? home()
+        : CLUB.setup(() => {
+            if (TN.seen()) return home();
+            renderList();
+            tour();
+          }),
+    )
     .catch(e => {
       app.innerHTML = `<div class="tk-msg"><b>${tr("uygulama_acilamadi")}</b><p>${esc(e.message || tr("cihazdaki_kayitlar_okunamadi"))}</p><button type="button" class="btn" data-re>${tr("uy_yeniden_dene")}</button></div>`;
       $('[data-re]').onclick = () => location.reload();
