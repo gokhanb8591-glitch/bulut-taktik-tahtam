@@ -32,12 +32,13 @@ Telefon, paket adı farklı olan uygulamayı ayrı bir uygulama sayar; eski kay�
 
 ## Derleme
 
-Node 22, JDK 21 ve Android SDK (platform 35) gerekir.
+Node 22, JDK 21 ve Android SDK (platform 36) gerekir.
 
 ```
 npm ci
 npx cap sync android
-cd android && ./gradlew assembleRelease
+cd android && ./gradlew assembleRelease   # telefona elle kurulan APK
+./gradlew bundleRelease                    # Play Console için AAB (app/build/outputs/bundle/release)
 ```
 
 İmza için `android/keystore.properties` dosyası gerekir (depoya girmez):
