@@ -34,9 +34,9 @@ const sql = q => execSync(`${SQL} "${q}"`);
   await step('yeniden açınca giriş sormaz; internet yokken süren denemeyle açılır', async () => {
     await p.reload(); await inApp(); await p.route(API + '/**', r => r.abort()); await p.reload(); await inApp(); assert.equal(await p.evaluate(() => bttUye.state()), 'trial'); await p.unroute(API + '/**');
   });
-  await step('deneme bitince kilit ekranı gelir: fiyatlar görünür, tahta açılmaz; internet yokken de açılmaz', async () => {
-    sql(`UPDATE access SET trial_end = '2020-01-01 00:00:00' WHERE app_id = ${appId}`); await p.reload(); await title('Ücretsiz denemen bitti'); const t = await txt('.uy'); assert(t.includes('Haftalık') && t.includes('299 TL') && t.includes('2.599 TL') && !t.includes('3 aylık'), t); assert(t.includes(EM)); assert(await p.evaluate(() => bttUye.blocking() && !!document.querySelector('.tk-load'))); await shot('5-kilit');
-    await go('.uy [data-buy]'); await note('bilgi@webfabrik.com.tr'); await go('.uy [type=submit]'); await p.waitForFunction(() => (document.querySelector('.uy-ts') || {}).textContent === 'Henüz açık bir lisans görünmüyor.'); await title('Ücretsiz denemen bitti');
+  await step('deneme bitince kilit ekranı gelir: fiyat ve satış yazısı görünmez, tahta açılmaz; internet yokken de açılmaz', async () => {
+    sql(`UPDATE access SET trial_end = '2020-01-01 00:00:00' WHERE app_id = ${appId}`); await p.reload(); await title('Ücretsiz denemen bitti'); const t = await txt('.uy'); assert(!t.includes(' TL') && !t.includes('Lisans al') && t.includes('bilgi@webfabrik.com.tr'), t); assert(t.includes(EM)); assert(await p.evaluate(() => bttUye.blocking() && !!document.querySelector('.tk-load'))); await shot('5-kilit');
+    await go('.uy [type=submit]'); await p.waitForFunction(() => (document.querySelector('.uy-ts') || {}).textContent === 'Henüz açık bir lisans görünmüyor.'); await title('Ücretsiz denemen bitti');
     await p.route(API + '/**', r => r.abort()); await p.reload(); await title('Bağlantı gerekli'); await p.unroute(API + '/**'); await go('.uy [type=submit]'); await title('Ücretsiz denemen bitti');
   });
   await step('yönetici lisans açınca "Durumu yenile" ile uygulama açılır; Hesabım durumu gösterir', async () => {

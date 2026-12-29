@@ -150,9 +150,9 @@
     const st = state(), a = S.access || {}, pr = (S.app && S.app.prices) || {}, rows = PLANS.filter(p => pr[p[0]] > 0).map(p => `<div class="uy-pl"><span>${p[1]}</span><b>${tr("uy_fiyat", Number(pr[p[0]]).toLocaleString(BTT_LOCALE))}</b></div>`).join('');
     const title = st === 'blocked' ? tr("uy_engelli_baslik") : st === 'clock' ? tr("uy_saat_baslik") : a.licEnd ? tr("uy_lisans_bitti") : S.denied === 'device' ? tr("uy_cihaz_baslik") : tr("uy_deneme_bitti");
     const note = st === 'blocked' ? tr("uy_engelli_notu") : st === 'clock' ? tr("uy_saat_notu") : a.licEnd ? tr("uy_lisans_bitti_notu", day(a.licEnd)) : S.denied === 'device' ? tr("uy_cihaz_notu") : tr("uy_deneme_bitti_notu");
-    const buy = st === 'blocked' || st === 'clock' ? '' : `${rows ? `<div class="uy-pls">${rows}</div>` : ''}<button type="button" class="btn" data-buy>${tr("uy_lisans_al")}</button>`;
+    const buy = !MK.sell || st === 'blocked' || st === 'clock' ? '' : `${rows ? `<div class="uy-pls">${rows}</div>` : ''}<button type="button" class="btn" data-buy>${tr("uy_lisans_al")}</button>`;
     const s = shell(title, note, `${buy}<p class="uy-me">${esc(tr("uy_hesap", S.user ? S.user.email : ''))}</p><button type="submit" class="btn g">${tr("uy_durumu_yenile")}</button>${link('out', tr("uy_cikis_yap"))}`, () => check().then(() => { if (open()) return go(); lock(); toast(tr("uy_hala_kapali")); }));
-    on(s, 'buy', () => { s.fail(tr("uy_satin_alma_notu", MK.support || '')); $('[data-note]', box).classList.remove('er'); }); on(s, 'out', signOut);
+    if (!MK.sell && st !== 'clock' && MK.support) $('[data-note]', box).textContent += ' ' + tr("uy_destek", MK.support); on(s, 'buy', () => { s.fail(tr("uy_satin_alma_notu", MK.support || '')); $('[data-note]', box).classList.remove('er'); }); on(s, 'out', signOut);
   }
   function offline() { const s = shell(tr("uy_baglanti_baslik"), tr("uy_baglanti_notu"), `<button type="submit" class="btn">${tr("uy_yeniden_dene")}</button>${link('out', tr("uy_cikis_yap"))}`, () => go()); on(s, 'out', signOut); }
   function signOut() { const t = S.token; (t ? call('POST', '/auth/logout').catch(() => {}) : Promise.resolve()).then(() => { S.token = null; S.user = null; S.access = null; S.denied = null; save(); login(); }); }

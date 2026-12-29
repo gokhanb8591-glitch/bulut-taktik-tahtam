@@ -110,7 +110,7 @@ Uygulama açılışta WebFabrik merkezine bağlanır (`www/js/uyelik.js`; adres 
 - Lisans kişiye verilir. Aynı telefonda ikinci hesap yeni deneme alamaz. Bağlantı yokken süresi dolmamış deneme ya da lisansla uygulama açılır.
 - Google ve Apple ile giriş (1.5.0): düğmeler sunucuda tanım yapılınca kendiliğinden görünür (`GET /v1/auth/options`), uygulamayı yenilemek gerekmez. Google telefondaki hesapla (Credential Manager, `GirisPlugin.java`), Apple tarayıcı sekmesiyle çalışır; dönüş adresi `PAKET_ADI://giris`. Aynı e-postadaki üyeliğe bağlanır, ikinci hesap açılmaz. Tanım adımları: webfabrik-yonetim deposu, `sunucu/KURULUM.md`.
 - İmza anahtarı ya da paket adı değişirse Google Cloud'daki Android istemcisi de güncellenmelidir (SHA-1).
-- Mağaza üzerinden satın alma henüz yok.
+- Mağaza üzerinden satın alma henüz yok. Google Play kuralı gereği uygulamada fiyat ve "Lisans al" görünmez (`maker.js` içinde `sell: false`).
 - `maker.js` içinde `api` boş bırakılırsa uygulama üyeliksiz çalışır. Test: `tests/uyelik.cjs` (sahte Google ve Apple için `WF_SAHTE`, webfabrik-yonetim deposundaki `tests/sahte-kimlik.cjs`).
 
 ## Hesaba yedekleme (1.2.0)
